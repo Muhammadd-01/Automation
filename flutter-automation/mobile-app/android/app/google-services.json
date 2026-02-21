@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "697918785928",
+    "project_id": "flutter-autosuite",
+    "storage_bucket": "flutter-autosuite.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:697918785928:android:dcf6192353cbc46caa923d",
+        "android_client_info": {
+          "package_name": "com.nexovate.autosuite"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAtdg6IbCUWfYyFiJg8Ns91DhfpyFQY7KY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:697918785928:android:fcc0bc5a43b8a52aaa923d",
+        "android_client_info": {
+          "package_name": "com.nexovate.flutter_automation"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAtdg6IbCUWfYyFiJg8Ns91DhfpyFQY7KY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

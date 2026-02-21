@@ -1,0 +1,128 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ── Helpers ──────────────────────────────────────────────────────────
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Check if the requesting user is in the admins collection by UID.
+    // This allows the first login before custom claims are set.
+    function isAdminDoc() {
+      return isAuthenticated() &&
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    // Check custom claim (set after first login via Render backend)
+    function isAdmin() {
+      return isAuthenticated() && request.auth.token.get('isAdmin', false) == true;
+    }
+
+    function isSuperAdmin() {
+      return isAuthenticated() &&
+        (request.auth.token.get('role', '') == 'superadmin' ||
+         (isAdminDoc() && get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.role == 'superadmin'));
+    }
+
+    // ── Admins ──────────────────────────────────────────────────────────
+    match /admins/{adminId} {
+      // Any authenticated user can read their OWN admin document (bootstrap login)
+      allow read: if isAuthenticated() && request.auth.uid == adminId;
+      // Admins can read the full list
+      allow read: if isAdmin() || isAdminDoc();
+      // Only superadmin can create/update/delete other admins
+      allow create: if isSuperAdmin();
+      allow update, delete: if isSuperAdmin();
+    }
+
+    // ── Contacts ────────────────────────────────────────────────────────
+    match /contacts/{contactId} {
+      // Admins get full access
+      allow read, write: if isAdmin() || isAdminDoc();
+      // Authenticated users (self-registering) can create their own contact
+      allow create: if isAuthenticated();
+    }
+
+    // ── Campaigns ───────────────────────────────────────────────────────
+    match /campaigns/{campaignId} {
+      allow read, write: if isAdmin() || isAdminDoc();
+    }
+
+    // ── Email Templates ─────────────────────────────────────────────────
+    match /email_templates/{templateId} {
+      allow read, write: if isAdmin() || isAdminDoc();
+    }
+
+    // ── WhatsApp Templates ──────────────────────────────────────────────
+    match /whatsapp_templates/{templateId} {
+      allow read, write: if isAdmin() || isAdminDoc();
+    }
+
+    // ── Instagram Templates ─────────────────────────────────────────────
+    match /instagram_templates/{templateId} {
+      allow read, write: if isAdmin() || isAdminDoc();
+    }
+
+    // ── WhatsApp Contacts ───────────────────────────────────────────────
+    match /whatsapp_contacts/{contactId} {
+      allow read, write: if isAdmin() || isAdminDoc();
+    }
+
+    // ── Instagram Contacts ──────────────────────────────────────────────
+    match /instagram_contacts/{contactId} {
+      allow read, write: if isAdmin() || isAdminDoc();
+    }
+
+    // ── Email Queue ─────────────────────────────────────────────────────
+    match /email_queue/{queueId} {
+      allow read, write: if isAdmin() || isAdminDoc();
+    }
+
+
+    // ── System Settings ─────────────────────────────────────────────────
+    match /settings/{settingId} {
+      allow read: if isAdmin() || isAdminDoc();
+      allow write: if isSuperAdmin();
+    }
+
+    // ── Analytics Cache ─────────────────────────────────────────────────
+    match /analytics_cache/{docId} {
+      allow read: if isAdmin() || isAdminDoc();
+      allow write: if false;
+    }
+
+    // ── Users ────────────────────────────────────────────────────────────
+    match /users/{userId} {
+      // Each user can read/write only their own document
+      allow read, write: if isAuthenticated() && request.auth.uid == userId;
+      // Admins can read all user documents
+      allow read: if isAdmin() || isAdminDoc();
+    }
+
+    // ── Email Logs (users can read their own) ────────────────────────────
+    match /email_logs/{logId} {
+      // Admins can read/write all logs
+      allow read, write: if isAdmin() || isAdminDoc();
+      // Regular users can read logs addressed to them
+      allow read: if isAuthenticated() &&
+        resource.data.contactEmail == request.auth.token.email;
+    }
+
+    // ── Channel Credentials (WhatsApp, Instagram, Email API keys) ────────
+    match /channel_credentials/{channel} {
+      allow read, write: if isAdmin() || isAdminDoc();
+    }
+
+    // ── WhatsApp Logs ────────────────────────────────────────────────────
+    match /whatsapp_logs/{logId} {
+      allow read, write: if isAdmin() || isAdminDoc();
+    }
+
+    // ── Instagram Logs ───────────────────────────────────────────────────
+    match /instagram_logs/{logId} {
+      allow read, write: if isAdmin() || isAdminDoc();
+    }
+  }
+}
+ 
