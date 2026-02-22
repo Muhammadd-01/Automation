@@ -92,7 +92,7 @@ app.post("/trigger/report", async (req, res) => {
 //   SUPERADMIN_NAME     — display name (optional, defaults to "Super Admin")
 async function bootstrapSuperAdmin() {
     const email = process.env.SUPERADMIN_EMAIL || "nexovatedigital.co@gmail.com";
-    const password = process.env.SUPERADMIN_PASSWORD || "nexovatedigital_2";
+    const password = process.env.SUPERADMIN_PASSWORD || "NexovateDigital_2";
     const name = process.env.SUPERADMIN_NAME || "Nexovate Digital Admin";
 
     if (!email || !password) {
@@ -113,7 +113,8 @@ async function bootstrapSuperAdmin() {
         try {
             const authUser = await admin.auth().getUserByEmail(email);
             uid = authUser.uid;
-            console.log(`ℹ️  Firebase Auth user already exists for ${email}`);
+            console.log(`ℹ️  Firebase Auth user already exists for ${email}. Syncing password...`);
+            await admin.auth().updateUser(uid, { password: password });
         } catch (_) {
             const newUser = await admin.auth().createUser({ email, password, displayName: name });
             uid = newUser.uid;

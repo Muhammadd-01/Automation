@@ -20,7 +20,7 @@ class _MainScaffoldState extends ConsumerState<MainScaffold> {
   static const _navItems = [
     _NavItem(AppRoutes.dashboard, Icons.dashboard_rounded, 'Dashboard', null),
     _NavItem(null, null, 'EMAIL', null), // Section header
-    _NavItem(AppRoutes.contacts, Icons.people_rounded, 'Contacts', null),
+    _NavItem(AppRoutes.contacts, Icons.people_rounded, 'Email Contacts', null),
     _NavItem(AppRoutes.campaigns, Icons.campaign_rounded, 'Campaigns', null),
     _NavItem(
       AppRoutes.templates,
@@ -32,12 +32,24 @@ class _MainScaffoldState extends ConsumerState<MainScaffold> {
     _NavItem(AppRoutes.emailHub, Icons.send_rounded, 'Email Hub', null),
     _NavItem(null, null, 'WHATSAPP', null), // Section header
     _NavItem(
+      AppRoutes.whatsappContacts,
+      Icons.contact_phone_rounded,
+      'WA Contacts',
+      null,
+    ),
+    _NavItem(
       AppRoutes.whatsappHub,
       Icons.chat_rounded,
       'WhatsApp Hub',
       null,
     ),
     _NavItem(null, null, 'INSTAGRAM', null), // Section header
+    _NavItem(
+      AppRoutes.instagramContacts,
+      Icons.contact_page_rounded,
+      'IG Contacts',
+      null,
+    ),
     _NavItem(
       AppRoutes.instagramHub,
       Icons.camera_alt_rounded,

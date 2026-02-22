@@ -26,10 +26,8 @@ class ContactsNotifier extends StateNotifier<AsyncValue<List<ContactModel>>> {
     required String category,
     String? businessName,
   }) async {
-    final existing = await _db
-        .collection('contacts')
-        .where('email', isEqualTo: email)
-        .get();
+    final existing =
+        await _db.collection('contacts').where('email', isEqualTo: email).get();
     if (existing.docs.isNotEmpty)
       throw Exception('Contact with this email already exists');
 
@@ -143,10 +141,10 @@ class ContactsNotifier extends StateNotifier<AsyncValue<List<ContactModel>>> {
 
 final contactsNotifierProvider =
     StateNotifierProvider<ContactsNotifier, AsyncValue<List<ContactModel>>>((
-      ref,
-    ) {
-      return ContactsNotifier(ref.watch(firestoreProvider));
-    });
+  ref,
+) {
+  return ContactsNotifier(ref.watch(firestoreProvider));
+});
 
 // ===== CAMPAIGNS =====
 final campaignsStreamProvider = StreamProvider<List<CampaignModel>>((ref) {
@@ -193,8 +191,8 @@ class CampaignsNotifier extends StateNotifier<void> {
 
 final campaignsNotifierProvider =
     StateNotifierProvider<CampaignsNotifier, void>((ref) {
-      return CampaignsNotifier(ref.watch(firestoreProvider));
-    });
+  return CampaignsNotifier(ref.watch(firestoreProvider));
+});
 
 // ===== EMAIL LOGS =====
 final emailLogsStreamProvider = StreamProvider<List<EmailLogModel>>((ref) {
@@ -267,14 +265,14 @@ final analyticsProvider = FutureProvider<Map<String, dynamic>>((ref) async {
   final igContacts = (results[5] as AggregateQuerySnapshot).count ?? 0;
   final sentToday = (results[6] as AggregateQuerySnapshot).count ?? 0;
   final sentWeek = (results[7] as AggregateQuerySnapshot).count ?? 0;
-  final recentLogs = (results[8] as QuerySnapshot).docs
+  final recentLogs = (results[8] as QuerySnapshot)
+      .docs
       .map(EmailLogModel.fromFirestore)
       .toList();
 
   final total = totalSent + totalFailed;
-  final successRate = total > 0
-      ? ((totalSent / total) * 100).toStringAsFixed(1)
-      : '0.0';
+  final successRate =
+      total > 0 ? ((totalSent / total) * 100).toStringAsFixed(1) : '0.0';
 
   return {
     'totalContacts': totalContacts,
@@ -296,6 +294,11 @@ final settingsProvider = FutureProvider<SystemSettings>((ref) async {
   final snap = await db.collection('settings').doc('system').get();
   if (!snap.exists) return const SystemSettings();
   return SystemSettings.fromFirestore(snap.data()!);
+});
+
+final backendUrlProvider = Provider<String>((ref) {
+  final settings = ref.watch(settingsProvider).value;
+  return settings?.backendUrl ?? 'http://localhost:3001';
 });
 
 // ===== WHATSAPP CONTACTS =====

@@ -6,7 +6,7 @@ import '../../features/auth/presentation/login_screen.dart';
 import '../../features/auth/presentation/register_screen.dart';
 import '../../features/user/presentation/user_home_screen.dart';
 import '../../features/dashboard/presentation/dashboard_screen.dart';
-import '../../features/contacts/presentation/contacts_screen.dart';
+import '../../features/contacts/presentation/email_contacts_screen.dart';
 import '../../features/contacts/presentation/whatsapp_contacts_screen.dart';
 import '../../features/contacts/presentation/instagram_contacts_screen.dart';
 import '../../features/campaigns/presentation/campaigns_screen.dart';
@@ -113,7 +113,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           // Email
           GoRoute(
             path: AppRoutes.contacts,
-            builder: (ctx, state) => const ContactsScreen(),
+            builder: (ctx, state) => const EmailContactsScreen(),
           ),
           GoRoute(
             path: AppRoutes.campaigns,

@@ -9,13 +9,14 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/constants/app_strings.dart';
 import 'dart:typed_data';
 
-class ContactsScreen extends ConsumerStatefulWidget {
-  const ContactsScreen({super.key});
+class EmailContactsScreen extends ConsumerStatefulWidget {
+  const EmailContactsScreen({super.key});
   @override
-  ConsumerState<ContactsScreen> createState() => _ContactsScreenState();
+  ConsumerState<EmailContactsScreen> createState() =>
+      _EmailContactsScreenState();
 }
 
-class _ContactsScreenState extends ConsumerState<ContactsScreen> {
+class _EmailContactsScreenState extends ConsumerState<EmailContactsScreen> {
   final _search = TextEditingController();
   String _statusFilter = 'all';
   String _categoryFilter = 'all';
@@ -41,8 +42,7 @@ class _ContactsScreenState extends ConsumerState<ContactsScreen> {
   List<ContactModel> _filter(List<ContactModel> all) {
     final q = _search.text.toLowerCase();
     return all.where((c) {
-      final matchSearch =
-          q.isEmpty ||
+      final matchSearch = q.isEmpty ||
           c.name.toLowerCase().contains(q) ||
           c.email.toLowerCase().contains(q) ||
           (c.businessName ?? '').toLowerCase().contains(q);
@@ -65,17 +65,13 @@ class _ContactsScreenState extends ConsumerState<ContactsScreen> {
     if (bytes == null) return;
 
     final content = String.fromCharCodes(bytes);
-    final lines = content
-        .split('\n')
-        .where((l) => l.trim().isNotEmpty)
-        .toList();
+    final lines =
+        content.split('\n').where((l) => l.trim().isNotEmpty).toList();
     if (lines.isEmpty) return;
 
     // Extract header
-    final header = lines.first
-        .split(',')
-        .map((h) => h.trim().toLowerCase())
-        .toList();
+    final header =
+        lines.first.split(',').map((h) => h.trim().toLowerCase()).toList();
     final emailIdx = header.indexOf('email');
     final nameIdx = header.indexOf('name');
     final catIdx = header.indexOf('category');
@@ -124,12 +120,9 @@ class _ContactsScreenState extends ConsumerState<ContactsScreen> {
   Future<void> _addContact() async {
     if (_emailCtrl2.text.isEmpty || _categoryCtrl.text.isEmpty) return;
     try {
-      await ref
-          .read(contactsNotifierProvider.notifier)
-          .addContact(
-            name: _nameCtrl.text.trim().isEmpty
-                ? 'There'
-                : _nameCtrl.text.trim(),
+      await ref.read(contactsNotifierProvider.notifier).addContact(
+            name:
+                _nameCtrl.text.trim().isEmpty ? 'There' : _nameCtrl.text.trim(),
             email: _emailCtrl2.text.trim(),
             category: _categoryCtrl.text.trim(),
             businessName: _bizCtrl.text.trim(),

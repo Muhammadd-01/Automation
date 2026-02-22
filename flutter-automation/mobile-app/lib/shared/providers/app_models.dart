@@ -237,6 +237,7 @@ class SystemSettings {
   final bool warmupEnabled;
   final bool weeklyReportsEnabled;
   final String recipientEmail;
+  final String backendUrl;
 
   const SystemSettings({
     this.stealthMode = true,
@@ -249,6 +250,7 @@ class SystemSettings {
     this.warmupEnabled = true,
     this.weeklyReportsEnabled = true,
     this.recipientEmail = 'nexovatedigital.co@gmail.com',
+    this.backendUrl = 'http://localhost:3001',
   });
 
   factory SystemSettings.fromFirestore(Map<String, dynamic> d) =>
@@ -264,6 +266,7 @@ class SystemSettings {
         weeklyReportsEnabled: d['weeklyReports']?['enabled'] ?? true,
         recipientEmail: d['weeklyReports']?['recipientEmail'] ??
             'nexovatedigital.co@gmail.com',
+        backendUrl: d['backendUrl'] ?? 'http://localhost:3001',
       );
 
   Map<String, dynamic> toFirestore() => {
@@ -282,6 +285,7 @@ class SystemSettings {
           'enabled': weeklyReportsEnabled,
           'recipientEmail': recipientEmail,
         },
+        'backendUrl': backendUrl,
       };
 }
 

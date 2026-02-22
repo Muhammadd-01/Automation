@@ -695,6 +695,11 @@ class _IgContactTile extends ConsumerWidget {
           _IgChip(c.status,
               c.status == 'active' ? AppTheme.secondary : AppTheme.danger),
           IconButton(
+            icon: const Icon(Icons.send_rounded, color: _igColor, size: 16),
+            onPressed: () => _showIgSingleSendDialog(context, ref, c),
+            tooltip: 'Send DM',
+          ),
+          IconButton(
             icon: const Icon(Icons.delete_rounded,
                 color: AppTheme.danger, size: 16),
             onPressed: () => FirebaseFirestore.instance
@@ -704,6 +709,136 @@ class _IgContactTile extends ConsumerWidget {
           ),
         ]),
       );
+}
+
+void _showIgSingleSendDialog(
+    BuildContext context, WidgetRef ref, InstagramContact contact) {
+  showDialog(
+    context: context,
+    builder: (ctx) => _IgSingleSendDialog(contact: contact),
+  );
+}
+
+class _IgSingleSendDialog extends ConsumerStatefulWidget {
+  final InstagramContact contact;
+  const _IgSingleSendDialog({required this.contact});
+
+  @override
+  ConsumerState<_IgSingleSendDialog> createState() =>
+      _IgSingleSendDialogState();
+}
+
+class _IgSingleSendDialogState extends ConsumerState<_IgSingleSendDialog> {
+  final _msgCtrl = TextEditingController();
+  final _templateCtrl = TextEditingController();
+  String _sendType = 'text'; // 'text' or 'template'
+  bool _sending = false;
+
+  Future<void> _send() async {
+    setState(() => _sending = true);
+    try {
+      final baseUrl = ref.read(backendUrlProvider);
+      final token = await FirebaseAuth.instance.currentUser?.getIdToken();
+
+      final response = await http.post(
+        Uri.parse(
+            '$baseUrl/api/instagram/send-bulk'), // Backend reused bulk for single if desired or use /send-dm
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer $token',
+        },
+        body: jsonEncode({
+          'username': widget.contact.username,
+          'message': _sendType == 'template'
+              ? _templateCtrl.text
+              : _msgCtrl.text.trim(),
+        }),
+      );
+
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        if (mounted) Navigator.pop(context);
+        if (mounted)
+          ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(content: Text('✅ DM sent successfully')));
+      } else {
+        throw Exception(response.body);
+      }
+    } catch (e) {
+      if (mounted)
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text('❌ Error: $e')));
+    } finally {
+      if (mounted) setState(() => _sending = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final templates = ref.watch(igTemplatesStreamProvider).value ?? [];
+
+    return AlertDialog(
+      backgroundColor: AppTheme.darkCard,
+      title: Text('DM to @${widget.contact.username}',
+          style: const TextStyle(color: AppTheme.darkText, fontSize: 18)),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Row(children: [
+              Radio<String>(
+                  value: 'text',
+                  groupValue: _sendType,
+                  onChanged: (v) => setState(() => _sendType = v!)),
+              const Text('Direct Text',
+                  style: TextStyle(color: AppTheme.darkText, fontSize: 13)),
+              const SizedBox(width: 12),
+              Radio<String>(
+                  value: 'template',
+                  groupValue: _sendType,
+                  onChanged: (v) => setState(() => _sendType = v!)),
+              const Text('Template',
+                  style: TextStyle(color: AppTheme.darkText, fontSize: 13)),
+            ]),
+            if (_sendType == 'text')
+              TextField(
+                controller: _msgCtrl,
+                maxLines: 4,
+                style: const TextStyle(color: AppTheme.darkText, fontSize: 13),
+                decoration: const InputDecoration(hintText: 'Type your DM...'),
+              ),
+            if (_sendType == 'template')
+              DropdownButtonFormField<String>(
+                dropdownColor: AppTheme.darkCard,
+                value: _templateCtrl.text.isEmpty ? null : _templateCtrl.text,
+                style: const TextStyle(color: AppTheme.darkText, fontSize: 13),
+                items: templates
+                    .map((t) => DropdownMenuItem(
+                          value: t['body'] as String,
+                          child: Text(t['name'] ?? 'Template',
+                              overflow: TextOverflow.ellipsis),
+                        ))
+                    .toList(),
+                onChanged: (v) => setState(() => _templateCtrl.text = v!),
+                decoration: const InputDecoration(labelText: 'Select Template'),
+              ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Cancel')),
+        ElevatedButton(
+          style: ElevatedButton.styleFrom(backgroundColor: _igColor),
+          onPressed: _sending ? null : _send,
+          child: _sending
+              ? const SizedBox(
+                  width: 18, height: 18, child: CircularProgressIndicator())
+              : const Text('Send DM'),
+        ),
+      ],
+    );
+  }
 }
 
 class _IgChip extends StatelessWidget {

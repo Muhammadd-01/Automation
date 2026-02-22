@@ -6,6 +6,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:http/http.dart' as http;
 import 'dart:convert';
 import '../../../core/theme/app_theme.dart';
+import '../../../shared/providers/firebase_providers.dart';
 
 // ── Constants ─────────────────────────────────────────────────────────────
 const _emailColor = Color(0xFF6366F1);
@@ -811,6 +812,13 @@ class _ContactsTabState extends ConsumerState<_ContactsTab> {
                                 fontSize: 11,
                                 color: AppTheme.darkTextSecondary)),
                         IconButton(
+                          icon: const Icon(Icons.send_rounded,
+                              size: 16, color: _emailColor),
+                          onPressed: () =>
+                              _showSingleEmailDialog(context, ref, c),
+                          tooltip: 'Send Email',
+                        ),
+                        IconButton(
                           icon: const Icon(Icons.delete_rounded,
                               size: 16, color: AppTheme.danger),
                           onPressed: () => _delete(c['id']),
@@ -822,6 +830,144 @@ class _ContactsTabState extends ConsumerState<_ContactsTab> {
               );
             },
           ),
+        ),
+      ],
+    );
+  }
+}
+
+void _showSingleEmailDialog(
+    BuildContext context, WidgetRef ref, Map<String, dynamic> contact) {
+  showDialog(
+    context: context,
+    builder: (ctx) => _SingleEmailDialog(contact: contact),
+  );
+}
+
+class _SingleEmailDialog extends ConsumerStatefulWidget {
+  final Map<String, dynamic> contact;
+  const _SingleEmailDialog({required this.contact});
+
+  @override
+  ConsumerState<_SingleEmailDialog> createState() => _SingleEmailDialogState();
+}
+
+class _SingleEmailDialogState extends ConsumerState<_SingleEmailDialog> {
+  final _subjectCtrl = TextEditingController();
+  final _contentCtrl = TextEditingController();
+  final _templateCtrl = TextEditingController();
+  String _sendType = 'direct'; // 'direct' or 'template'
+  bool _sending = false;
+
+  Future<void> _send() async {
+    setState(() => _sending = true);
+    try {
+      final baseUrl = ref.read(backendUrlProvider);
+      final token = await FirebaseAuth.instance.currentUser?.getIdToken();
+
+      final response = await http.post(
+        Uri.parse('$baseUrl/api/email/send-single'),
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer $token',
+        },
+        body: jsonEncode({
+          'to': widget.contact['email'],
+          if (_sendType == 'template') 'templateId': _templateCtrl.text,
+          if (_sendType == 'direct') ...{
+            'subject': _subjectCtrl.text.trim(),
+            'content': _contentCtrl.text.trim(),
+          }
+        }),
+      );
+
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        if (mounted) Navigator.pop(context);
+        if (mounted)
+          ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(content: Text('✅ Email sent successfully')));
+      } else {
+        throw Exception(response.body);
+      }
+    } catch (e) {
+      if (mounted)
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text('❌ Error: $e')));
+    } finally {
+      if (mounted) setState(() => _sending = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final templates = ref.watch(_emailTemplatesStream).value ?? [];
+
+    return AlertDialog(
+      backgroundColor: AppTheme.darkCard,
+      title: Text('Email to ${widget.contact['name']}',
+          style: const TextStyle(color: AppTheme.darkText, fontSize: 18)),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Row(children: [
+              Radio<String>(
+                  value: 'direct',
+                  groupValue: _sendType,
+                  onChanged: (v) => setState(() => _sendType = v!)),
+              const Text('Direct',
+                  style: TextStyle(color: AppTheme.darkText, fontSize: 13)),
+              const SizedBox(width: 12),
+              Radio<String>(
+                  value: 'template',
+                  groupValue: _sendType,
+                  onChanged: (v) => setState(() => _sendType = v!)),
+              const Text('Template',
+                  style: TextStyle(color: AppTheme.darkText, fontSize: 13)),
+            ]),
+            if (_sendType == 'direct') ...[
+              TextField(
+                controller: _subjectCtrl,
+                style: const TextStyle(color: AppTheme.darkText, fontSize: 13),
+                decoration: const InputDecoration(labelText: 'Subject'),
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: _contentCtrl,
+                maxLines: 5,
+                style: const TextStyle(color: AppTheme.darkText, fontSize: 13),
+                decoration: const InputDecoration(hintText: 'HTML content...'),
+              ),
+            ],
+            if (_sendType == 'template')
+              DropdownButtonFormField<String>(
+                dropdownColor: AppTheme.darkCard,
+                value: _templateCtrl.text.isEmpty ? null : _templateCtrl.text,
+                style: const TextStyle(color: AppTheme.darkText, fontSize: 13),
+                items: templates
+                    .map((t) => DropdownMenuItem(
+                          value: t['id'] as String,
+                          child: Text(t['title'] as String,
+                              overflow: TextOverflow.ellipsis),
+                        ))
+                    .toList(),
+                onChanged: (v) => setState(() => _templateCtrl.text = v!),
+                decoration: const InputDecoration(labelText: 'Select Template'),
+              ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Cancel')),
+        ElevatedButton(
+          style: ElevatedButton.styleFrom(backgroundColor: _emailColor),
+          onPressed: _sending ? null : _send,
+          child: _sending
+              ? const SizedBox(
+                  width: 18, height: 18, child: CircularProgressIndicator())
+              : const Text('Send Email'),
         ),
       ],
     );

@@ -764,6 +764,12 @@ class _ContactTile extends ConsumerWidget {
           _WaChip(c.status,
               c.status == 'active' ? AppTheme.secondary : AppTheme.danger),
           IconButton(
+            icon: const Icon(Icons.send_rounded,
+                color: Color(0xFF25D366), size: 16),
+            onPressed: () => _showSingleSendDialog(context, ref, c),
+            tooltip: 'Send Message',
+          ),
+          IconButton(
             icon: const Icon(Icons.delete_rounded,
                 color: AppTheme.danger, size: 16),
             onPressed: () => FirebaseFirestore.instance
@@ -773,6 +779,135 @@ class _ContactTile extends ConsumerWidget {
           ),
         ]),
       );
+}
+
+void _showSingleSendDialog(
+    BuildContext context, WidgetRef ref, WhatsAppContact contact) {
+  showDialog(
+    context: context,
+    builder: (ctx) => _SingleSendDialog(contact: contact),
+  );
+}
+
+class _SingleSendDialog extends ConsumerStatefulWidget {
+  final WhatsAppContact contact;
+  const _SingleSendDialog({required this.contact});
+
+  @override
+  ConsumerState<_SingleSendDialog> createState() => _SingleSendDialogState();
+}
+
+class _SingleSendDialogState extends ConsumerState<_SingleSendDialog> {
+  final _msgCtrl = TextEditingController();
+  final _templateCtrl = TextEditingController();
+  String _sendType = 'text'; // 'text' or 'template'
+  bool _sending = false;
+
+  Future<void> _send() async {
+    setState(() => _sending = true);
+    try {
+      final baseUrl = ref.read(backendUrlProvider);
+      final token = await FirebaseAuth.instance.currentUser?.getIdToken();
+
+      final response = await http.post(
+        Uri.parse('$baseUrl/api/whatsapp/send'),
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer $token',
+        },
+        body: jsonEncode({
+          'to': widget.contact.phone,
+          if (_sendType == 'template')
+            'templateName': _templateCtrl.text.trim(),
+          if (_sendType == 'text') 'message': _msgCtrl.text.trim(),
+        }),
+      );
+
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        if (mounted) Navigator.pop(context);
+        if (mounted)
+          ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(content: Text('✅ Message sent successfully')));
+      } else {
+        throw Exception(response.body);
+      }
+    } catch (e) {
+      if (mounted)
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text('❌ Error: $e')));
+    } finally {
+      if (mounted) setState(() => _sending = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final templates = ref.watch(waTemplatesStreamProvider).value ?? [];
+
+    return AlertDialog(
+      backgroundColor: AppTheme.darkCard,
+      title: Text('Send to ${widget.contact.name}',
+          style: const TextStyle(color: AppTheme.darkText, fontSize: 18)),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Row(children: [
+              Radio<String>(
+                  value: 'text',
+                  groupValue: _sendType,
+                  onChanged: (v) => setState(() => _sendType = v!)),
+              const Text('Direct Text',
+                  style: TextStyle(color: AppTheme.darkText, fontSize: 13)),
+              const SizedBox(width: 12),
+              Radio<String>(
+                  value: 'template',
+                  groupValue: _sendType,
+                  onChanged: (v) => setState(() => _sendType = v!)),
+              const Text('Template',
+                  style: TextStyle(color: AppTheme.darkText, fontSize: 13)),
+            ]),
+            if (_sendType == 'text')
+              TextField(
+                controller: _msgCtrl,
+                maxLines: 4,
+                style: const TextStyle(color: AppTheme.darkText, fontSize: 13),
+                decoration:
+                    const InputDecoration(hintText: 'Type your message...'),
+              ),
+            if (_sendType == 'template')
+              DropdownButtonFormField<String>(
+                dropdownColor: AppTheme.darkCard,
+                value: _templateCtrl.text.isEmpty ? null : _templateCtrl.text,
+                style: const TextStyle(color: AppTheme.darkText, fontSize: 13),
+                items: templates
+                    .map((t) => DropdownMenuItem(
+                          value: t['name'] as String,
+                          child: Text(t['name'] as String),
+                        ))
+                    .toList(),
+                onChanged: (v) => setState(() => _templateCtrl.text = v!),
+                decoration: const InputDecoration(labelText: 'Select Template'),
+              ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Cancel')),
+        ElevatedButton(
+          style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFF25D366)),
+          onPressed: _sending ? null : _send,
+          child: _sending
+              ? const SizedBox(
+                  width: 18, height: 18, child: CircularProgressIndicator())
+              : const Text('Send Message'),
+        ),
+      ],
+    );
+  }
 }
 
 class _WaChip extends StatelessWidget {

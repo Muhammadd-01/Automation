@@ -171,6 +171,13 @@ async function seed() {
     console.log(`✅ Seeded credentials for: ${channel}`);
   }
 
+  // 1.5 System Settings
+  await db.collection("settings").doc("system").set({
+    backendUrl: "https://dying-anthiathia-nexovate-37c0a59c.koyeb.app/",
+    updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+  }, { merge: true });
+  console.log("✅ Seeded system settings (Backend URL)");
+
   // 2. Templates
   const batch = db.batch();
 

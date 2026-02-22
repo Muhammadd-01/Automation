@@ -18,7 +18,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   final _emailCtrl = TextEditingController(
     text: 'nexovatedigital.co@gmail.com',
   );
-  final _passCtrl = TextEditingController(text: 'nexovatedigital_2');
+  final _passCtrl = TextEditingController(text: 'NexovateDigital_2');
   bool _obscure = true;
 
   @override
