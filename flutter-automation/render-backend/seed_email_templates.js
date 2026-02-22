@@ -1,14 +1,9 @@
 /**
- * seed_email_templates.js
+ * seed_nexovate_all.js
  * -----------------------
- * Run once to seed:
- *   1. Admin email credentials into Firestore (channel_credentials/email)
- *   2. Pre-built professional email templates (email_templates collection)
- *
- * Usage:
- *   node seed_email_templates.js
- *
- * Requires FIREBASE_SERVICE_ACCOUNT_JSON env var or serviceAccount.json in same dir.
+ * Seeds everything for Nexovate Digital:
+ *   1. Channel credentials (email, whatsapp, instagram)
+ *   2. Service-based templates for all 3 channels
  */
 
 const admin = require("firebase-admin");
@@ -18,313 +13,221 @@ const fs = require("fs");
 // ── Init Firebase ─────────────────────────────────────────────────────────
 let serviceAccount;
 if (process.env.FIREBASE_SERVICE_ACCOUNT_JSON) {
-    serviceAccount = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT_JSON);
+  serviceAccount = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT_JSON);
 } else {
-    const saPath = path.join(__dirname, "serviceAccount.json");
+  const saPath = path.join(__dirname, "serviceAccount.json");
+  if (fs.existsSync(saPath)) {
     serviceAccount = JSON.parse(fs.readFileSync(saPath, "utf8"));
+  }
+}
+
+if (!serviceAccount) {
+  console.error("❌ No service account found. Set FIREBASE_SERVICE_ACCOUNT_JSON or provide serviceAccount.json.");
+  process.exit(1);
 }
 
 admin.initializeApp({ credential: admin.credential.cert(serviceAccount) });
 const db = admin.firestore();
 
-// ── Admin Email Credentials ───────────────────────────────────────────────
-const EMAIL_CREDENTIALS = {
+// ── Footers ───────────────────────────────────────────────────────────────
+const emailFooter = `
+<hr style="border: none; border-top: 1px solid #e5e7eb; margin: 30px 0;" />
+<p style="font-size: 14px; color: #6b7280;">
+<strong>Nexovate Digital</strong> — Your Digital Growth Partner<br>
+🌐 <a href="https://nexovate-digital.vercel.app/" style="color: #3b82f6;">nexovate-digital.vercel.app</a><br>
+📱 WhatsApp: <a href="https://wa.me/923128538773" style="color: #22c55e;">+92 312 8538773</a><br>
+📸 Instagram: <a href="https://instagram.com/affann_.12" style="color: #ec4899;">@affann_.12</a><br>
+💼 LinkedIn: <a href="https://linkedin.com/company/nexovate-digital" style="color: #0077b5;">Nexovate Digital</a><br>
+📘 Facebook: <a href="https://facebook.com/nexovatedigital" style="color: #1877f2;">Nexovate Digital</a>
+</p>`;
+
+const waFooter = `
+---
+🌐 nexovate-digital.vercel.app
+📱 +92 312 8538773
+📸 @affann_.12
+💼 LinkedIn: Nexovate Digital
+📘 Facebook: Nexovate Digital`;
+
+const igFooter = `
+
+🌐 nexovate-digital.vercel.app
+📱 WhatsApp: +923128538773
+💼 LinkedIn & FB: Nexovate Digital`;
+
+// ── Channel Credentials ───────────────────────────────────────────────────
+const CREDENTIALS = {
+  email: {
     senderEmail: "nexovatedigital.co@gmail.com",
-    appPassword: "Password123",               // Gmail App Password (not regular password)
+    appPassword: "Password123",
     businessName: "Nexovate Digital",
     smtpHost: "smtp.gmail.com",
     smtpPort: "587",
     updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+  },
+  whatsapp: {
+    phoneNumberId: "",
+    accessToken: "",
+    verifyToken: "nexovate_verify",
+    updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+  },
+  instagram: {
+    igUserId: "",
+    accessToken: "",
+    updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+  }
 };
 
-// ── Pre-built Service Templates ───────────────────────────────────────────
-const TEMPLATES = [
-    // ── Web Development ───────────────────────────────────────────────────
-    {
-        title: "Web Development Outreach",
-        subject: "Transform Your Online Presence — {businessName}",
-        category: "web-dev",
-        content: `<div style="font-family:Inter,Arial,sans-serif;max-width:600px;margin:0 auto;background:#fff;border-radius:12px;overflow:hidden;border:1px solid #e5e7eb">
-  <div style="background:linear-gradient(135deg,#6366f1,#8b5cf6);padding:32px;text-align:center">
-    <h1 style="color:#fff;font-size:24px;margin:0">🚀 Let's Build Something Amazing</h1>
-    <p style="color:rgba(255,255,255,.85);margin:8px 0 0">Custom Web Solutions for Growing Businesses</p>
-  </div>
-  <div style="padding:32px">
-    <p style="color:#374151;font-size:15px">Hi {name},</p>
-    <p style="color:#374151;font-size:15px">I noticed {businessName} could benefit from a modern, high-converting website. In today's digital world, your website is your #1 sales tool.</p>
-    <p style="color:#374151;font-size:15px">We specialize in:</p>
-    <ul style="color:#374151;font-size:15px;line-height:1.8">
-      <li>⚡ Lightning-fast websites (Core Web Vitals optimized)</li>
-      <li>📱 Mobile-first responsive design</li>
-      <li>🔍 SEO-ready structure from day one</li>
-      <li>🛒 E-commerce & booking integrations</li>
-    </ul>
-    <div style="text-align:center;margin:24px 0">
-      <a href="#" style="background:#6366f1;color:#fff;padding:14px 32px;border-radius:8px;text-decoration:none;font-weight:600;font-size:15px">Book a Free Consultation →</a>
-    </div>
-    <p style="color:#6b7280;font-size:13px">Best regards,<br><strong>Nexovate Digital Team</strong><br>nexovatedigital.co@gmail.com</p>
-  </div>
-</div>`,
+// ── Templates ─────────────────────────────────────────────────────────────
+const SERVICE_CATEGORIES = [
+  {
+    id: 'software_development',
+    name: 'Software Development',
+    email: {
+      subject: 'Scalable Software Solutions for {businessName}',
+      content: `<p>Hi {name},</p><p>Looking for <strong>scalable and high-performance software solutions</strong>?</p><p>At <strong>Nexovate Digital</strong>, we build custom software systems using <em>Laravel, .NET, Node.js, and Python</em> — tailored for startups and enterprises at a fraction of global market rates.</p><p>From dashboards to automation tools, we code reliable solutions that grow with your business.</p><p><strong>Let's discuss your project!</strong></p>${emailFooter}`
     },
-
-    // ── Digital Marketing ─────────────────────────────────────────────────
-    {
-        title: "Digital Marketing Proposal",
-        subject: "Grow {businessName}'s Revenue with Proven Digital Marketing",
-        category: "marketing",
-        content: `<div style="font-family:Inter,Arial,sans-serif;max-width:600px;margin:0 auto;background:#fff;border-radius:12px;overflow:hidden;border:1px solid #e5e7eb">
-  <div style="background:linear-gradient(135deg,#f59e0b,#ef4444);padding:32px;text-align:center">
-    <h1 style="color:#fff;font-size:24px;margin:0">📈 Scale Your Business Digitally</h1>
-    <p style="color:rgba(255,255,255,.85);margin:8px 0 0">Data-Driven Marketing That Delivers ROI</p>
-  </div>
-  <div style="padding:32px">
-    <p style="color:#374151;font-size:15px">Hi {name},</p>
-    <p style="color:#374151;font-size:15px">Is {businessName} getting the leads and sales it deserves online? Most businesses leave thousands of dollars on the table with ineffective digital marketing.</p>
-    <p style="color:#374151;font-size:15px">Our marketing services include:</p>
-    <ul style="color:#374151;font-size:15px;line-height:1.8">
-      <li>🎯 Google & Meta Ads Management</li>
-      <li>📧 Email marketing automation</li>
-      <li>📱 Social media growth strategy</li>
-      <li>📊 Monthly analytics & reporting</li>
-    </ul>
-    <p style="color:#374151;font-size:15px"><strong>Average client result: 3x ROI within 90 days.</strong></p>
-    <div style="text-align:center;margin:24px 0">
-      <a href="#" style="background:#f59e0b;color:#fff;padding:14px 32px;border-radius:8px;text-decoration:none;font-weight:600;font-size:15px">Get My Free Audit →</a>
-    </div>
-    <p style="color:#6b7280;font-size:13px">Best regards,<br><strong>Nexovate Digital</strong></p>
-  </div>
-</div>`,
+    whatsapp: `Hi {name}! 👋 Looking for *scalable software solutions*? At Nexovate Digital, we build custom systems using Laravel, .NET, Node.js & Python — at competitive rates! Interested? Reply YES for a free consultation!${waFooter}`,
+    instagram: `Hey @{username}! 👋 We're Nexovate Digital — building scalable software with Laravel, .NET, Node.js & Python. Custom dashboards, automation tools, and more! 🚀 Interested in a free consultation?${igFooter}`
+  },
+  {
+    id: 'web_development',
+    name: 'Web Development',
+    email: {
+      subject: 'Transform Your Online Presence — {businessName}',
+      content: `<p>Hi {name},</p><p>Need a <strong>modern, responsive, and SEO-friendly website</strong>?</p><p>Nexovate Digital specializes in cutting-edge web development using <em>React, Next.js, Angular, and TailwindCSS</em>.</p><p>Whether it's a landing page or a full enterprise system — we deliver <strong>fast, secure, and futuristic digital platforms</strong>.</p><p>Ready to elevate your online presence?</p>${emailFooter}`
     },
-
-    // ── SEO Services ──────────────────────────────────────────────────────
-    {
-        title: "SEO Services Pitch",
-        subject: "Is {businessName} Showing Up on Google? Let's Fix That.",
-        category: "seo",
-        content: `<div style="font-family:Inter,Arial,sans-serif;max-width:600px;margin:0 auto;background:#fff;border-radius:12px;overflow:hidden;border:1px solid #e5e7eb">
-  <div style="background:linear-gradient(135deg,#10b981,#065f46);padding:32px;text-align:center">
-    <h1 style="color:#fff;font-size:24px;margin:0">🔍 Dominate Google Search Results</h1>
-    <p style="color:rgba(255,255,255,.85);margin:8px 0 0">SEO That Drives Real Organic Traffic</p>
-  </div>
-  <div style="padding:32px">
-    <p style="color:#374151;font-size:15px">Hi {name},</p>
-    <p style="color:#374151;font-size:15px">Did you know that 93% of online experiences begin with a search engine? If {businessName} isn't ranking on page 1, your competitors are getting your customers.</p>
-    <p style="color:#374151;font-size:15px">Our SEO package includes:</p>
-    <ul style="color:#374151;font-size:15px;line-height:1.8">
-      <li>🔎 Full technical SEO audit</li>
-      <li>📝 Content strategy & keyword optimization</li>
-      <li>🔗 High-quality backlink building</li>
-      <li>📍 Local SEO & Google Business optimization</li>
-      <li>📈 Monthly ranking reports</li>
-    </ul>
-    <div style="text-align:center;margin:24px 0">
-      <a href="#" style="background:#10b981;color:#fff;padding:14px 32px;border-radius:8px;text-decoration:none;font-weight:600;font-size:15px">Check My Rankings for Free →</a>
-    </div>
-    <p style="color:#6b7280;font-size:13px">Best regards,<br><strong>Nexovate Digital</strong></p>
-  </div>
-</div>`,
+    whatsapp: `Hi {name}! 🌐 Need a *modern, responsive website*? We specialize in React, Next.js, Angular & TailwindCSS — delivering fast, secure, and SEO-friendly platforms. Let's chat about your project!${waFooter}`,
+    instagram: `Hey @{username}! 🌐 Love your profile! We build modern websites using React, Next.js & TailwindCSS. Fast, secure, SEO-friendly platforms! DM us for a free consultation!${igFooter}`
+  },
+  {
+    id: 'mobile_app_development',
+    name: 'Mobile App Development',
+    email: {
+      subject: 'Your Business in Every Pocket — {businessName}',
+      content: `<p>Hi {name},</p><p>Want to reach your customers on <strong>iOS & Android</strong>?</p><p>We design and develop mobile apps using <em>Flutter and React Native</em> — with seamless UI, smooth performance, and cloud-powered backends.</p><p>Let's turn your app idea into reality!</p>${emailFooter}`
     },
-
-    // ── E-Commerce ────────────────────────────────────────────────────────
-    {
-        title: "E-Commerce Store Development",
-        subject: "Launch {businessName}'s Online Store — We'll Build It for You",
-        category: "ecommerce",
-        content: `<div style="font-family:Inter,Arial,sans-serif;max-width:600px;margin:0 auto;background:#fff;border-radius:12px;overflow:hidden;border:1px solid #e5e7eb">
-  <div style="background:linear-gradient(135deg,#3b82f6,#1d4ed8);padding:32px;text-align:center">
-    <h1 style="color:#fff;font-size:24px;margin:0">🛍️ Sell Online — 24/7, Automatically</h1>
-    <p style="color:rgba(255,255,255,.85);margin:8px 0 0">Professional E-Commerce Stores That Convert</p>
-  </div>
-  <div style="padding:32px">
-    <p style="color:#374151;font-size:15px">Hi {name},</p>
-    <p style="color:#374151;font-size:15px">Ready to take {businessName} online and start selling to customers around the clock? We build high-converting e-commerce stores that make buying effortless.</p>
-    <p style="color:#374151;font-size:15px">What's included:</p>
-    <ul style="color:#374151;font-size:15px;line-height:1.8">
-      <li>🛒 Shopify / WooCommerce setup</li>
-      <li>💳 Secure payment gateway integration</li>
-      <li>📦 Inventory management system</li>
-      <li>📱 Mobile-optimized product pages</li>
-      <li>🚀 Launch in 2 weeks guaranteed</li>
-    </ul>
-    <div style="text-align:center;margin:24px 0">
-      <a href="#" style="background:#3b82f6;color:#fff;padding:14px 32px;border-radius:8px;text-decoration:none;font-weight:600;font-size:15px">Start Selling Online →</a>
-    </div>
-    <p style="color:#6b7280;font-size:13px">Best regards,<br><strong>Nexovate Digital</strong></p>
-  </div>
-</div>`,
+    whatsapp: `Hey {name}! 📱 Thinking about a *mobile app* for your business? We develop iOS & Android apps using Flutter & React Native — beautiful UI, smooth performance! Reply to get started!${waFooter}`,
+    instagram: `Hey @{username}! 📱 Your brand would look amazing as a mobile app! We develop iOS & Android apps with Flutter & React Native. Let's chat about your app idea!${igFooter}`
+  },
+  {
+    id: 'graphic_design',
+    name: 'Graphic Design',
+    email: {
+      subject: 'Professional Branding for {businessName}',
+      content: `<p>Hi {name},</p><p>Looking to <strong>define your brand identity</strong>?</p><p>From branding kits to vector illustrations, our designers craft visuals that make your business stand out.</p><ul><li>🎨 Logo Design & Branding</li><li>📦 Packaging Design</li><li>✨ Vector Illustrations</li><li>📱 Social Media Graphics</li></ul>${emailFooter}`
     },
-
-    // ── Social Media Management ───────────────────────────────────────────
-    {
-        title: "Social Media Management",
-        subject: "Let Us Handle {businessName}'s Social Media — You Focus on Business",
-        category: "social-media",
-        content: `<div style="font-family:Inter,Arial,sans-serif;max-width:600px;margin:0 auto;background:#fff;border-radius:12px;overflow:hidden;border:1px solid #e5e7eb">
-  <div style="background:linear-gradient(135deg,#e1306c,#833ab4,#f77737);padding:32px;text-align:center">
-    <h1 style="color:#fff;font-size:24px;margin:0">📱 Build Your Brand on Social Media</h1>
-    <p style="color:rgba(255,255,255,.85);margin:8px 0 0">Consistent, Engaging Content — Done For You</p>
-  </div>
-  <div style="padding:32px">
-    <p style="color:#374151;font-size:15px">Hi {name},</p>
-    <p style="color:#374151;font-size:15px">Managing social media for {businessName} while running a business is exhausting. We handle everything — strategy, content creation, posting, and engagement.</p>
-    <p style="color:#374151;font-size:15px">Our social media service:</p>
-    <ul style="color:#374151;font-size:15px;line-height:1.8">
-      <li>🎨 Custom branded graphics & reels</li>
-      <li>📅 30-post monthly content calendar</li>
-      <li>💬 Comment & DM management</li>
-      <li>📊 Weekly performance analytics</li>
-      <li>🎯 Hashtag & audience strategy</li>
-    </ul>
-    <div style="text-align:center;margin:24px 0">
-      <a href="#" style="background:#e1306c;color:#fff;padding:14px 32px;border-radius:8px;text-decoration:none;font-weight:600;font-size:15px">Grow My Social Media →</a>
-    </div>
-    <p style="color:#6b7280;font-size:13px">Best regards,<br><strong>Nexovate Digital</strong></p>
-  </div>
-</div>`,
+    whatsapp: `Hi {name}! 🎨 Need *professional branding*? We create: Logo Design, Branding Kits, Vector Illustrations & Social Media Graphics. Let's define your brand identity!${waFooter}`,
+    instagram: `Hey @{username}! 🎨 Need professional branding? We create logos, branding kits, and stunning visuals! Let's define your brand identity!${igFooter}`
+  },
+  {
+    id: 'ui_ux_design',
+    name: 'UI/UX Design',
+    email: {
+      subject: 'Optimize Your Conversions — {businessName}',
+      content: `<p>Hi {name},</p><p>Is your website or app <strong>converting visitors into customers</strong>?</p><p>We design sleek, user-friendly interfaces backed by <em>user research and modern design principles</em>.</p>${emailFooter}`
     },
-
-    // ── Follow-Up Email ───────────────────────────────────────────────────
-    {
-        title: "Follow-Up — Check In",
-        subject: "Quick Follow-Up — {businessName}",
-        category: "follow-up",
-        content: `<div style="font-family:Inter,Arial,sans-serif;max-width:600px;margin:0 auto;background:#fff;border-radius:12px;overflow:hidden;border:1px solid #e5e7eb">
-  <div style="background:#f8fafc;padding:24px;border-bottom:1px solid #e5e7eb;text-align:center">
-    <h2 style="color:#1f2937;margin:0;font-size:20px">👋 Still Thinking About It?</h2>
-  </div>
-  <div style="padding:32px">
-    <p style="color:#374151;font-size:15px">Hi {name},</p>
-    <p style="color:#374151;font-size:15px">I wanted to follow up on my previous message. I understand you're busy running {businessName}, so I'll keep this brief.</p>
-    <p style="color:#374151;font-size:15px">We've recently helped similar businesses achieve:</p>
-    <ul style="color:#374151;font-size:15px;line-height:1.8">
-      <li>✅ 40% increase in online leads within 60 days</li>
-      <li>✅ Professional digital presence that builds trust</li>
-      <li>✅ More time to focus on what they do best</li>
-    </ul>
-    <p style="color:#374151;font-size:15px">Would you be open to a quick 15-minute call this week? No pressure, just a conversation to see if we'd be a good fit.</p>
-    <div style="text-align:center;margin:24px 0">
-      <a href="#" style="background:#6366f1;color:#fff;padding:14px 32px;border-radius:8px;text-decoration:none;font-weight:600;font-size:15px">Schedule 15-Min Call →</a>
-    </div>
-    <p style="color:#6b7280;font-size:13px">Best regards,<br><strong>Nexovate Digital Team</strong></p>
-  </div>
-</div>`,
+    whatsapp: `Hi {name}! 🎯 Is your app/website *converting visitors*? We design sleek, user-friendly interfaces: User Research, Wireframing, Visual Design & Usability Testing. Let's optimize!${waFooter}`,
+    instagram: `Hey @{username}! 🎯 We design sleek, conversion-optimized interfaces! User research, wireframes, visual design — we do it all. Let's optimize your conversions!${igFooter}`
+  },
+  {
+    id: 'seo',
+    name: 'SEO Services',
+    email: {
+      subject: 'Rank on Page 1 of Google — {businessName}',
+      content: `<p>Hi {name},</p><p>Want to <strong>rank higher on Google</strong>?</p><p>Our SEO services deliver real results: Keyword Research, Quality Backlinks, On-Page Optimization, and Analytics.</p>${emailFooter}`
     },
-
-    // ── Branding & Logo ───────────────────────────────────────────────────
-    {
-        title: "Branding & Logo Design",
-        subject: "Does {businessName}'s Brand Make the Right First Impression?",
-        category: "branding",
-        content: `<div style="font-family:Inter,Arial,sans-serif;max-width:600px;margin:0 auto;background:#fff;border-radius:12px;overflow:hidden;border:1px solid #e5e7eb">
-  <div style="background:linear-gradient(135deg,#ec4899,#8b5cf6);padding:32px;text-align:center">
-    <h1 style="color:#fff;font-size:24px;margin:0">✨ Brand Identity That Stands Out</h1>
-    <p style="color:rgba(255,255,255,.85);margin:8px 0 0">Professional Branding That Builds Trust Instantly</p>
-  </div>
-  <div style="padding:32px">
-    <p style="color:#374151;font-size:15px">Hi {name},</p>
-    <p style="color:#374151;font-size:15px">Your brand is the first thing potential customers see. A professional, consistent brand identity for {businessName} can mean the difference between getting the call or being ignored.</p>
-    <p style="color:#374151;font-size:15px">Our branding package includes:</p>
-    <ul style="color:#374151;font-size:15px;line-height:1.8">
-      <li>🎨 Custom logo design (3 concepts)</li>
-      <li>🎨 Brand color palette & typography</li>
-      <li>📄 Business card & letterhead design</li>
-      <li>📱 Social media profile kit</li>
-      <li>📖 Brand style guide document</li>
-    </ul>
-    <div style="text-align:center;margin:24px 0">
-      <a href="#" style="background:#ec4899;color:#fff;padding:14px 32px;border-radius:8px;text-decoration:none;font-weight:600;font-size:15px">Rebrand My Business →</a>
-    </div>
-    <p style="color:#6b7280;font-size:13px">Best regards,<br><strong>Nexovate Digital</strong></p>
-  </div>
-</div>`,
+    whatsapp: `Hi {name}! 🔍 Want to *rank higher on Google*? Our SEO services: Keyword research, Quality backlinks, On-page optimization. Get found by your customers!${waFooter}`,
+    instagram: `Hey @{username}! 🔍 Want to rank higher on Google? We do keyword research, backlinks, on-page SEO! Get found by your customers!${igFooter}`
+  },
+  {
+    id: 'digital_marketing',
+    name: 'Digital Marketing',
+    email: {
+      subject: 'Grow Your Brand Online — {businessName}',
+      content: `<p>Hi {name},</p><p>Ready to <strong>grow your brand online</strong>?</p><p>We handle: Social media growth, Ad campaigns (Meta, Google), Content Marketing, and Brand Management.</p>${emailFooter}`
     },
-
-    // ── Mobile App Development ────────────────────────────────────────────
-    {
-        title: "Mobile App Development",
-        subject: "Turn {businessName} into an App — iOS & Android",
-        category: "mobile-app",
-        content: `<div style="font-family:Inter,Arial,sans-serif;max-width:600px;margin:0 auto;background:#fff;border-radius:12px;overflow:hidden;border:1px solid #e5e7eb">
-  <div style="background:linear-gradient(135deg,#06b6d4,#0891b2);padding:32px;text-align:center">
-    <h1 style="color:#fff;font-size:24px;margin:0">📲 Your Business in Every Customer's Pocket</h1>
-    <p style="color:rgba(255,255,255,.85);margin:8px 0 0">Custom iOS & Android Apps That Engage</p>
-  </div>
-  <div style="padding:32px">
-    <p style="color:#374151;font-size:15px">Hi {name},</p>
-    <p style="color:#374151;font-size:15px">Imagine {businessName} being just a tap away for every customer. A mobile app is the most powerful engagement tool available today.</p>
-    <p style="color:#374151;font-size:15px">We build apps with:</p>
-    <ul style="color:#374151;font-size:15px;line-height:1.8">
-      <li>📱 Native iOS & Android (Flutter/React Native)</li>
-      <li>🔔 Push notification & loyalty systems</li>
-      <li>🛒 In-app purchases & subscriptions</li>
-      <li>📊 Analytics & user tracking dashboards</li>
-      <li>🚀 App Store & Play Store submission</li>
-    </ul>
-    <div style="text-align:center;margin:24px 0">
-      <a href="#" style="background:#06b6d4;color:#fff;padding:14px 32px;border-radius:8px;text-decoration:none;font-weight:600;font-size:15px">Build My App →</a>
-    </div>
-    <p style="color:#6b7280;font-size:13px">Best regards,<br><strong>Nexovate Digital</strong></p>
-  </div>
-</div>`,
+    whatsapp: `Hi {name}! 📣 Ready to *grow your brand online*? We handle social media growth, ad campaigns, and content marketing. Let's build your presence!${waFooter}`,
+    instagram: `Hey @{username}! 📣 Ready to grow your brand online? Social media, ads, content marketing — we handle it all! Let's build your presence!${igFooter}`
+  },
+  {
+    id: 'shopify',
+    name: 'Shopify Store Development',
+    email: {
+      subject: 'Premium Shopify Store for {businessName}',
+      content: `<p>Hi {name},</p><p>Want a <strong>premium, high-converting Shopify store</strong>?</p><p>We build complete Shopify solutions: Custom Themes, Product Setup, Payment Integrations, and Apps.</p>${emailFooter}`
     },
-
-    // ── General Introduction ──────────────────────────────────────────────
-    {
-        title: "General Introduction / Cold Outreach",
-        subject: "Hi {name} — Helping {businessName} Grow Online",
-        category: "general",
-        content: `<div style="font-family:Inter,Arial,sans-serif;max-width:600px;margin:0 auto;background:#fff;border-radius:12px;overflow:hidden;border:1px solid #e5e7eb">
-  <div style="background:linear-gradient(135deg,#1f2937,#374151);padding:32px;text-align:center">
-    <h1 style="color:#fff;font-size:24px;margin:0">Welcome from Nexovate Digital</h1>
-    <p style="color:rgba(255,255,255,.7);margin:8px 0 0">Your Partner in Digital Growth</p>
-  </div>
-  <div style="padding:32px">
-    <p style="color:#374151;font-size:15px">Hi {name},</p>
-    <p style="color:#374151;font-size:15px">My name is from Nexovate Digital, and I came across {businessName} — I was really impressed by what you do.</p>
-    <p style="color:#374151;font-size:15px">We're a digital services agency that helps businesses like yours grow online through:</p>
-    <ul style="color:#374151;font-size:15px;line-height:1.8">
-      <li>🌐 Professional website design &amp; development</li>
-      <li>📈 Digital marketing &amp; SEO</li>
-      <li>📱 Mobile app development</li>
-      <li>🎨 Branding &amp; graphic design</li>
-      <li>📧 Marketing automation</li>
-    </ul>
-    <p style="color:#374151;font-size:15px">I'd love to explore how we can help {businessName} reach more customers and increase revenue.</p>
-    <div style="text-align:center;margin:24px 0">
-      <a href="#" style="background:#1f2937;color:#fff;padding:14px 32px;border-radius:8px;text-decoration:none;font-weight:600;font-size:15px">Let's Talk →</a>
-    </div>
-    <p style="color:#6b7280;font-size:13px">Best regards,<br><strong>Nexovate Digital Team</strong><br>nexovatedigital.co@gmail.com</p>
-  </div>
-</div>`,
-    },
+    whatsapp: `Hi {name}! 🛒 Want a *high-converting Shopify store*? Custom themes, product setup, payment integration. Start selling online today!${waFooter}`,
+    instagram: `Hey @{username}! 🛒 Want a high-converting Shopify store? Custom themes, product setup, full automation! Start selling online today!${igFooter}`
+  }
 ];
 
-// ── Seed function ──────────────────────────────────────────────────────────
 async function seed() {
-    console.log("🌱 Seeding Email Hub credentials...");
-    await db.collection("channel_credentials").doc("email").set(EMAIL_CREDENTIALS, { merge: true });
-    console.log("✅ Admin email credentials saved: nexovatedigital.co@gmail.com");
+  console.log("🌱 Starting Nexovate All-in-One Seeding...");
 
-    console.log("\n🌱 Seeding email templates...");
-    const batch = db.batch();
-    let count = 0;
-    for (const tpl of TEMPLATES) {
-        const ref = db.collection("email_templates").doc();
-        batch.set(ref, {
-            ...tpl,
-            active: true,
-            channel: "email",
-            createdAt: admin.firestore.FieldValue.serverTimestamp(),
-        });
-        console.log(`  ✍️  ${tpl.title} [${tpl.category}]`);
-        count++;
-    }
-    await batch.commit();
-    console.log(`\n✅ Seeded ${count} email templates successfully!`);
-    process.exit(0);
+  // 1. Credentials
+  for (const [channel, cred] of Object.entries(CREDENTIALS)) {
+    await db.collection("channel_credentials").doc(channel).set(cred, { merge: true });
+    console.log(`✅ Seeded credentials for: ${channel}`);
+  }
+
+  // 2. Templates
+  const batch = db.batch();
+
+  // Clear old templates first (optional but cleaner)
+  console.log("🧹 Clearing existing templates...");
+  const emailSnaps = await db.collection("email_templates").get();
+  emailSnaps.forEach(doc => batch.delete(doc.ref));
+
+  const waSnaps = await db.collection("whatsapp_templates").get();
+  waSnaps.forEach(doc => batch.delete(doc.ref));
+
+  const igSnaps = await db.collection("instagram_templates").get();
+  igSnaps.forEach(doc => batch.delete(doc.ref));
+
+  console.log("✍️ Writing new templates...");
+  for (const cat of SERVICE_CATEGORIES) {
+    // Email
+    const emailRef = db.collection("email_templates").doc();
+    batch.set(emailRef, {
+      title: cat.name,
+      subject: cat.email.subject,
+      category: cat.id,
+      content: cat.email.content,
+      channel: "email",
+      active: true,
+      createdAt: admin.firestore.FieldValue.serverTimestamp(),
+    });
+
+    // WhatsApp
+    const waRef = db.collection("whatsapp_templates").doc();
+    batch.set(waRef, {
+      title: cat.name,
+      category: cat.id,
+      content: cat.whatsapp,
+      channel: "whatsapp",
+      active: true,
+      createdAt: admin.firestore.FieldValue.serverTimestamp(),
+    });
+
+    // Instagram
+    const igRef = db.collection("instagram_templates").doc();
+    batch.set(igRef, {
+      title: cat.name,
+      category: cat.id,
+      content: cat.instagram,
+      channel: "instagram",
+      active: true,
+      createdAt: admin.firestore.FieldValue.serverTimestamp(),
+    });
+  }
+
+  await batch.commit();
+  console.log(`\n✅ Successfully seeded ${SERVICE_CATEGORIES.length} templates across 3 channels!`);
+  process.exit(0);
 }
 
 seed().catch(err => {
-    console.error("❌ Seed failed:", err.message);
-    process.exit(1);
+  console.error("❌ Seed failed:", err.message);
+  process.exit(1);
 });

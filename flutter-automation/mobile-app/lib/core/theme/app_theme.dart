@@ -3,8 +3,8 @@ import 'package:google_fonts/google_fonts.dart';
 
 class AppTheme {
   // Brand Colors
-  static const Color primary = Color(0xFF6C63FF);
-  static const Color primaryDark = Color(0xFF4A43D9);
+  static const Color primary = Color(0xFF3B82F6);
+  static const Color primaryDark = Color(0xFF2563EB);
   static const Color secondary = Color(0xFF10B981);
   static const Color accent = Color(0xFFF59E0B);
   static const Color danger = Color(0xFFEF4444);

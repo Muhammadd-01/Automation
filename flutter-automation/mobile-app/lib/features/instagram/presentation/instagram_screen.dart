@@ -3,6 +3,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:http/http.dart' as http;
+import 'dart:convert';
 import 'package:intl/intl.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../shared/providers/firebase_providers.dart';
@@ -19,6 +22,15 @@ final igLogsStreamProvider = StreamProvider<QuerySnapshot>((ref) {
       .orderBy('sentAt', descending: true)
       .limit(100)
       .snapshots();
+});
+
+final igTemplatesStreamProvider =
+    StreamProvider<List<Map<String, dynamic>>>((ref) {
+  return FirebaseFirestore.instance
+      .collection('instagram_templates')
+      .orderBy('createdAt', descending: true)
+      .snapshots()
+      .map((s) => s.docs.map((d) => {'id': d.id, ...d.data()}).toList());
 });
 
 // ── Main Screen ────────────────────────────────────────────────────────────
@@ -143,56 +155,51 @@ class _IgBulkSendButtonState extends ConsumerState<_IgBulkSendButton> {
   final _msgCtrl = TextEditingController();
   String _category = 'all';
 
+  Future<String?> _getToken() async {
+    return await FirebaseAuth.instance.currentUser?.getIdToken();
+  }
+
+  Future<String> _getBackendUrl() async {
+    final doc = await FirebaseFirestore.instance
+        .collection('settings')
+        .doc('system')
+        .get();
+    return (doc.data()?['backendUrl'] ?? 'https://your-backend.onrender.com')
+        .toString()
+        .replaceAll(RegExp(r'/$'), '');
+  }
+
   Future<void> _send() async {
     setState(() => _sending = true);
     try {
-      final db = FirebaseFirestore.instance;
-      final credDoc =
-          await db.collection('channel_credentials').doc('instagram').get();
-      if (!credDoc.exists) {
-        throw Exception('Instagram credentials not saved yet.');
-      }
+      final token = await _getToken();
+      final baseUrl = await _getBackendUrl();
 
-      Query query = db
-          .collection('instagram_contacts')
-          .where('status', isEqualTo: 'active');
-      if (_category != 'all') {
-        query = query.where('category', isEqualTo: _category);
-      }
-      final contacts = await query.get();
+      final response = await http.post(
+        Uri.parse('$baseUrl/api/instagram/send-bulk'),
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer $token',
+        },
+        body: jsonEncode({
+          'message': _msgCtrl.text.trim(),
+          'category': _category,
+        }),
+      );
 
-      int sent = 0, failed = 0;
-      final msg = _msgCtrl.text.trim();
+      final data = jsonDecode(response.body) as Map<String, dynamic>;
+      if (!mounted) return;
 
-      for (final contactDoc in contacts.docs) {
-        final c = contactDoc.data() as Map<String, dynamic>;
-        try {
-          await db.collection('instagram_logs').add({
-            'contactId': contactDoc.id,
-            'contactName': c['name'],
-            'username': c['username'],
-            'category': c['category'],
-            'message': msg
-                .replaceAll('{name}', c['name'] ?? c['username'] ?? 'there')
-                .replaceAll('{username}', c['username'] ?? ''),
-            'status': 'queued',
-            'sentAt': FieldValue.serverTimestamp(),
-          });
-          await contactDoc.reference.update({
-            'followUpCount': FieldValue.increment(1),
-          });
-          sent++;
-        } catch (_) {
-          failed++;
-        }
-      }
-
-      if (mounted) {
-        Navigator.pop(context);
+      if (response.statusCode == 200) {
+        final sent = data['sent'] ?? 0;
+        final failed = data['failed'] ?? 0;
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: Text('✅ Queued $sent DMs ($failed failed)'),
+          content: Text('✅ Sent $sent DMs ($failed failed)'),
           backgroundColor: _igColor,
         ));
+        Navigator.pop(context);
+      } else {
+        throw Exception(data['error'] ?? 'Failed to send bulk DMs');
       }
     } catch (e) {
       if (mounted)
@@ -219,12 +226,45 @@ class _IgBulkSendButtonState extends ConsumerState<_IgBulkSendButton> {
           content: SizedBox(
             width: 400,
             child: Column(mainAxisSize: MainAxisSize.min, children: [
+              ref.watch(igTemplatesStreamProvider).when(
+                    data: (templates) => Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('Select Service Template',
+                            style: TextStyle(
+                                color: AppTheme.darkTextSecondary,
+                                fontSize: 12)),
+                        const SizedBox(height: 8),
+                        SizedBox(
+                          height: 40,
+                          child: ListView(
+                            scrollDirection: Axis.horizontal,
+                            children: templates
+                                .map((t) => Padding(
+                                      padding: const EdgeInsets.only(right: 8),
+                                      child: ActionChip(
+                                        label: Text(t['title'] ?? 'N/A',
+                                            style: TextStyle(fontSize: 11)),
+                                        backgroundColor: AppTheme.darkBg,
+                                        onPressed: () => setDlgState(
+                                            () => _msgCtrl.text = t['content']),
+                                      ),
+                                    ))
+                                .toList(),
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+                      ],
+                    ),
+                    loading: () => const LinearProgressIndicator(),
+                    error: (_, __) => const SizedBox(),
+                  ),
               TextField(
                 controller: _msgCtrl,
                 maxLines: 4,
                 style: const TextStyle(color: AppTheme.darkText),
                 decoration: InputDecoration(
-                  labelText: 'Message *',
+                  labelText: 'Message Body *',
                   hintText: 'Hi {name}, ...',
                   hintStyle: TextStyle(
                       color: AppTheme.darkTextSecondary.withOpacity(0.5)),
@@ -236,9 +276,20 @@ class _IgBulkSendButtonState extends ConsumerState<_IgBulkSendButton> {
                 dropdownColor: AppTheme.darkCard,
                 style: const TextStyle(color: AppTheme.darkText),
                 decoration: const InputDecoration(labelText: 'Category Filter'),
-                items: ['all', 'general', 'premium', 'enterprise', 'startup']
+                items: [
+                  'all',
+                  'software_development',
+                  'web_development',
+                  'mobile_app_development',
+                  'graphic_design',
+                  'ui_ux_design',
+                  'seo',
+                  'digital_marketing',
+                  'shopify'
+                ]
                     .map((c) => DropdownMenuItem(
-                        value: c, child: Text(c.toUpperCase())))
+                        value: c,
+                        child: Text(c.replaceAll('_', ' ').toUpperCase())))
                     .toList(),
                 onChanged: (v) => setDlgState(() => _category = v!),
               ),

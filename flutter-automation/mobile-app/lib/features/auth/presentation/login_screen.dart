@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:go_router/go_router.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/constants/app_strings.dart';
 import 'auth_notifier.dart';
@@ -19,7 +18,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   final _emailCtrl = TextEditingController(
     text: 'nexovatedigital.co@gmail.com',
   );
-  final _passCtrl = TextEditingController(text: 'password123');
+  final _passCtrl = TextEditingController(text: 'nexovatedigital_2');
   bool _obscure = true;
 
   @override
@@ -31,9 +30,18 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
+    final email = _emailCtrl.text.trim();
+    if (email != 'nexovatedigital.co@gmail.com') {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+            content:
+                Text('Access restricted to authorized agency account only.')),
+      );
+      return;
+    }
     await ref
         .read(authNotifierProvider.notifier)
-        .signIn(_emailCtrl.text.trim(), _passCtrl.text.trim());
+        .signIn(email, _passCtrl.text.trim());
   }
 
   @override
@@ -108,7 +116,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         ],
                       ),
                       child: const Icon(
-                        Icons.email_rounded,
+                        Icons.rocket_launch_rounded,
                         color: Colors.white,
                         size: 40,
                       ),
@@ -289,28 +297,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     ).animate().fadeIn(delay: 400.ms).slideY(begin: 0.2),
 
                     const SizedBox(height: 20),
-                    // Register link
-                    GestureDetector(
-                      onTap: () => context.go(AppRoutes.register),
-                      child: RichText(
-                        text: TextSpan(children: [
-                          const TextSpan(
-                            text: "Don't have an account? ",
-                            style: TextStyle(
-                                color: AppTheme.darkTextSecondary,
-                                fontSize: 13),
-                          ),
-                          TextSpan(
-                            text: 'Create one',
-                            style: GoogleFonts.inter(
-                              color: AppTheme.primary,
-                              fontWeight: FontWeight.w600,
-                              fontSize: 13,
-                            ),
-                          ),
-                        ]),
-                      ),
-                    ).animate().fadeIn(delay: 500.ms),
+                    const SizedBox(height: 24),
                     const SizedBox(height: 24),
                     Text(
                       'Nexovate Digital © 2025',

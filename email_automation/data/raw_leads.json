@@ -1,0 +1,47 @@
+[
+    {
+        "name": "London Medical and Dental Centre (LMDC)",
+        "website": null,
+        "phone": null,
+        "address": null,
+        "rating": "5.0 stars",
+        "niche": "Dentist",
+        "city": "London"
+    },
+    {
+        "name": "Dental Smiles London | Euston Practice",
+        "website": "https://www.dentalsmileslondon.co.uk/find-us/euston",
+        "phone": "+442037575272",
+        "address": "Address: 30-32 Chalton St, London NW1 1JB, United Kingdom ",
+        "rating": "5.0 stars",
+        "niche": "Dentist",
+        "city": "London"
+    },
+    {
+        "name": "London Dental Centre",
+        "website": "http://www.thelondondentalcentre.co.uk/",
+        "phone": "+442036677070",
+        "address": "Address: 109 Lever St, London EC1V 3RQ, United Kingdom ",
+        "rating": "5.0 stars",
+        "niche": "Dentist",
+        "city": "London"
+    },
+    {
+        "name": "London City Smiles",
+        "website": "https://www.londoncitysmiles.com/",
+        "phone": "+442078372300",
+        "address": "Address: 19-21 Islington High St, London N1 9LQ, United Kingdom ",
+        "rating": "5.0 stars",
+        "niche": "Dentist",
+        "city": "London"
+    },
+    {
+        "name": "The Dental Centre London",
+        "website": "https://www.thedentalcentrelondon.com/?utm_source=gmb&utm_medium=organic",
+        "phone": "+442073800034",
+        "address": "Address: 139 Euston Rd., London NW1 2AA, United Kingdom ",
+        "rating": "5.0 stars",
+        "niche": "Dentist",
+        "city": "London"
+    }
+]

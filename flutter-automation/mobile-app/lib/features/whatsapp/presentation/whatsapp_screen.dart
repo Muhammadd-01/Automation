@@ -3,6 +3,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:http/http.dart' as http;
+import 'dart:convert';
 import 'package:intl/intl.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../shared/providers/firebase_providers.dart';
@@ -16,6 +19,15 @@ final waLogsStreamProvider = StreamProvider<QuerySnapshot>((ref) {
       .orderBy('sentAt', descending: true)
       .limit(100)
       .snapshots();
+});
+
+final waTemplatesStreamProvider =
+    StreamProvider<List<Map<String, dynamic>>>((ref) {
+  return FirebaseFirestore.instance
+      .collection('whatsapp_templates')
+      .orderBy('createdAt', descending: true)
+      .snapshots()
+      .map((s) => s.docs.map((d) => {'id': d.id, ...d.data()}).toList());
 });
 
 final waCredentialsProvider = StreamProvider<DocumentSnapshot>((ref) {
@@ -149,64 +161,53 @@ class _BulkSendButtonState extends ConsumerState<_BulkSendButton> {
   String _category = 'all';
   String _sendType = 'text'; // 'text' or 'template'
 
+  Future<String?> _getToken() async {
+    return await FirebaseAuth.instance.currentUser?.getIdToken();
+  }
+
+  Future<String> _getBackendUrl() async {
+    final doc = await FirebaseFirestore.instance
+        .collection('settings')
+        .doc('system')
+        .get();
+    return (doc.data()?['backendUrl'] ?? 'https://your-backend.onrender.com')
+        .toString()
+        .replaceAll(RegExp(r'/$'), '');
+  }
+
   Future<void> _send() async {
     setState(() => _sending = true);
     try {
-      final db = FirebaseFirestore.instance;
-      final credDoc =
-          await db.collection('channel_credentials').doc('whatsapp').get();
-      if (!credDoc.exists) {
-        throw Exception('WhatsApp credentials not saved yet.');
-      }
+      final token = await _getToken();
+      final baseUrl = await _getBackendUrl();
 
-      // Build contacts query
-      Query query = db
-          .collection('whatsapp_contacts')
-          .where('status', isEqualTo: 'active');
-      if (_category != 'all') {
-        query = query.where('category', isEqualTo: _category);
-      }
-      final contacts = await query.get();
+      final response = await http.post(
+        Uri.parse('$baseUrl/api/whatsapp/send-bulk'),
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer $token',
+        },
+        body: jsonEncode({
+          if (_sendType == 'template')
+            'templateName': _templateCtrl.text.trim(),
+          if (_sendType == 'text') 'message': _msgCtrl.text.trim(),
+          'category': _category,
+        }),
+      );
 
-      int sent = 0, failed = 0;
-      for (final contactDoc in contacts.docs) {
-        final c = contactDoc.data() as Map<String, dynamic>;
-        final phone =
-            (c['phone'] as String? ?? '').replaceAll(RegExp(r'\D'), '');
-        if (phone.isEmpty) {
-          failed++;
-          continue;
-        }
+      final data = jsonDecode(response.body) as Map<String, dynamic>;
+      if (!mounted) return;
 
-        try {
-          // We log optimistically to Firestore — actual sending is via backend
-          // If backend URL is configured, call it; else just log
-          await db.collection('whatsapp_logs').add({
-            'contactId': contactDoc.id,
-            'contactName': c['name'],
-            'phone': c['phone'],
-            'category': c['category'],
-            'templateName':
-                _sendType == 'template' ? _templateCtrl.text.trim() : null,
-            'message': _sendType == 'text' ? _msgCtrl.text.trim() : null,
-            'status': 'queued',
-            'sentAt': FieldValue.serverTimestamp(),
-          });
-          await contactDoc.reference.update({
-            'followUpCount': FieldValue.increment(1),
-          });
-          sent++;
-        } catch (_) {
-          failed++;
-        }
-      }
-
-      if (mounted) {
-        Navigator.pop(context);
+      if (response.statusCode == 200) {
+        final sent = data['sent'] ?? 0;
+        final failed = data['failed'] ?? 0;
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: Text('✅ Queued $sent messages ($failed failed)'),
-          backgroundColor: AppTheme.secondary,
+          content: Text('✅ Sent $sent messages ($failed failed)'),
+          backgroundColor: const Color(0xFF25D366),
         ));
+        Navigator.pop(context);
+      } else {
+        throw Exception(data['error'] ?? 'Failed to send bulk messages');
       }
     } catch (e) {
       if (mounted) {
@@ -243,25 +244,58 @@ class _BulkSendButtonState extends ConsumerState<_BulkSendButton> {
                     () => setDlgState(() => _sendType = 'template')),
               ]),
               const SizedBox(height: 16),
-              if (_sendType == 'text')
+              if (_sendType == 'text') ...[
+                ref.watch(waTemplatesStreamProvider).when(
+                      data: (templates) => Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('Select Service Template',
+                              style: TextStyle(
+                                  color: AppTheme.darkTextSecondary,
+                                  fontSize: 12)),
+                          const SizedBox(height: 8),
+                          SizedBox(
+                            height: 40,
+                            child: ListView(
+                              scrollDirection: Axis.horizontal,
+                              children: templates
+                                  .map((t) => Padding(
+                                        padding:
+                                            const EdgeInsets.only(right: 8),
+                                        child: ActionChip(
+                                          label: Text(t['title'] ?? 'N/A',
+                                              style: TextStyle(fontSize: 11)),
+                                          backgroundColor: AppTheme.darkBg,
+                                          onPressed: () => setDlgState(() =>
+                                              _msgCtrl.text = t['content']),
+                                        ),
+                                      ))
+                                  .toList(),
+                            ),
+                          ),
+                          const SizedBox(height: 16),
+                        ],
+                      ),
+                      loading: () => const LinearProgressIndicator(),
+                      error: (_, __) => const SizedBox(),
+                    ),
                 TextField(
                   controller: _msgCtrl,
                   maxLines: 4,
                   style: const TextStyle(color: AppTheme.darkText),
                   decoration: InputDecoration(
-                    labelText: 'Message',
+                    labelText: 'Message Body',
                     hintText: 'Hi {name}, ...',
                     hintStyle: TextStyle(
                         color: AppTheme.darkTextSecondary.withOpacity(0.5)),
                   ),
-                )
-              else
+                ),
+              ] else
                 TextField(
                   controller: _templateCtrl,
                   style: const TextStyle(color: AppTheme.darkText),
                   decoration: const InputDecoration(
-                    labelText:
-                        'Template Name (exact, as registered in WhatsApp)',
+                    labelText: 'Cloud Template Name (registered in Meta)',
                     hintText: 'hello_world',
                   ),
                 ),
@@ -271,9 +305,20 @@ class _BulkSendButtonState extends ConsumerState<_BulkSendButton> {
                 dropdownColor: AppTheme.darkCard,
                 style: const TextStyle(color: AppTheme.darkText),
                 decoration: const InputDecoration(labelText: 'Category Filter'),
-                items: ['all', 'general', 'premium', 'enterprise', 'startup']
+                items: [
+                  'all',
+                  'software_development',
+                  'web_development',
+                  'mobile_app_development',
+                  'graphic_design',
+                  'ui_ux_design',
+                  'seo',
+                  'digital_marketing',
+                  'shopify'
+                ]
                     .map((c) => DropdownMenuItem(
-                        value: c, child: Text(c.toUpperCase())))
+                        value: c,
+                        child: Text(c.replaceAll('_', ' ').toUpperCase())))
                     .toList(),
                 onChanged: (v) => setDlgState(() => _category = v!),
               ),

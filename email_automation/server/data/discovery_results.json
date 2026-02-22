@@ -1,0 +1,48 @@
+[
+    {
+        "business": "Michele Marie Public Relations",
+        "audit": {
+            "business_name": "Michele Marie Public Relations",
+            "industry": "Digital Agency",
+            "audit_summary": "A technical scan was performed for Michele Marie Public Relations. We detected several opportunities for digital growth.",
+            "technical_scores": {
+                "website_quality": 0,
+                "mobile_friendly": 5,
+                "seo_rank": 4,
+                "conversion_readiness": 3
+            },
+            "top_problems": [
+                "Missing website"
+            ],
+            "recommendations": [
+                {
+                    "title": "Performance Optimization",
+                    "description": "Improve site speed and mobile responsiveness.",
+                    "impact": "High"
+                }
+            ],
+            "agency_service_opportunities": [
+                "Web Development",
+                "SEO Marketing"
+            ],
+            "outreach_strategy": "Contact the business via their public info to offer a free consultation."
+        },
+        "report_path": "audits/generated/Michele_Marie_Public_Relations_Audit.html",
+        "pdf_path": null,
+        "lead": {
+            "name": "Michele Marie Public Relations",
+            "website": null,
+            "phone": null,
+            "address": null,
+            "rating": "3.0 stars",
+            "niche": "Digital Agency",
+            "city": "New York",
+            "tech_audit": {
+                "reachable": false,
+                "problems": [
+                    "Missing website"
+                ]
+            }
+        }
+    }
+]

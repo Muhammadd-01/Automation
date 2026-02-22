@@ -1,6 +1,6 @@
 class AppStrings {
-  static const appName = 'Email AutoSuite';
-  static const appTagline = 'Multi-Platform Outreach Automation';
+  static const appName = 'Nexovate Digital';
+  static const appTagline = 'Your Digital Growth Partner';
 }
 
 class AppRoutes {

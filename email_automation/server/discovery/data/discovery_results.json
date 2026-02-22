@@ -1,0 +1,207 @@
+[
+    {
+        "business": "Grethel Villate Photography",
+        "audit": {
+            "business_name": "Grethel Villate Photography",
+            "industry": "Photography Studio",
+            "audit_summary": "A technical scan was performed for Grethel Villate Photography. We detected several opportunities for digital growth.",
+            "technical_scores": {
+                "website_quality": 0,
+                "mobile_friendly": 0,
+                "seo_rank": 4,
+                "conversion_readiness": 3
+            },
+            "top_problems": [
+                "Missing website"
+            ],
+            "recommendations": [
+                {
+                    "title": "Performance Optimization",
+                    "description": "Improve site speed and mobile responsiveness.",
+                    "impact": "High"
+                }
+            ],
+            "agency_service_opportunities": [
+                "Web Development",
+                "SEO Marketing"
+            ],
+            "outreach_strategy": "Contact the business via their public info to offer a free consultation."
+        },
+        "report_path": "audits/generated/Grethel_Villate_Photography_Audit.html",
+        "pdf_path": null,
+        "lead": {
+            "name": "Grethel Villate Photography",
+            "website": null,
+            "phone": null,
+            "address": null,
+            "rating": "5.0 stars 24 Reviews",
+            "review_count": 0,
+            "category": null,
+            "years_active": null,
+            "business_hours": null,
+            "is_open_now": null,
+            "photos_count": 0,
+            "recent_reviews": [],
+            "niche": "Photography Studio",
+            "city": "Los Angeles, CA",
+            "tech_audit": {
+                "reachable": false,
+                "problems": [
+                    "Missing website"
+                ]
+            },
+            "sentiment_analysis": null,
+            "service_gaps": []
+        }
+    },
+    {
+        "business": "Anthony Mongiello Photography",
+        "audit": {
+            "business_name": "Anthony Mongiello Photography",
+            "industry": "Photography Studio",
+            "audit_summary": "A technical scan was performed for Anthony Mongiello Photography. We detected several opportunities for digital growth.",
+            "technical_scores": {
+                "website_quality": 0,
+                "mobile_friendly": 0,
+                "seo_rank": 4,
+                "conversion_readiness": 3
+            },
+            "top_problems": [
+                "Missing website"
+            ],
+            "recommendations": [
+                {
+                    "title": "Performance Optimization",
+                    "description": "Improve site speed and mobile responsiveness.",
+                    "impact": "High"
+                }
+            ],
+            "agency_service_opportunities": [
+                "Web Development",
+                "SEO Marketing"
+            ],
+            "outreach_strategy": "Contact the business via their public info to offer a free consultation."
+        },
+        "report_path": "audits/generated/Anthony_Mongiello_Photography_Audit.html",
+        "pdf_path": null,
+        "lead": {
+            "name": "Anthony Mongiello Photography",
+            "website": null,
+            "phone": null,
+            "address": "Address: 810 East 3rd Street #404, Los Angeles, CA 90013 ",
+            "rating": "5.0 stars 24 Reviews",
+            "review_count": 0,
+            "category": "Portrait studio",
+            "years_active": null,
+            "business_hours": null,
+            "is_open_now": null,
+            "photos_count": 0,
+            "recent_reviews": [],
+            "niche": "Photography Studio",
+            "city": "Los Angeles, CA",
+            "tech_audit": {
+                "reachable": false,
+                "problems": [
+                    "Missing website"
+                ]
+            },
+            "sentiment_analysis": null,
+            "service_gaps": []
+        }
+    },
+    {
+        "business": "DTLA VISUALS PHOTO STUDIO",
+        "audit": {
+            "business_name": "DTLA VISUALS PHOTO STUDIO",
+            "industry": "Photography Studio",
+            "audit_summary": "A technical scan was performed for DTLA VISUALS PHOTO STUDIO. We detected several opportunities for digital growth.",
+            "technical_scores": {
+                "website_quality": 7,
+                "mobile_friendly": 5,
+                "seo_rank": 4,
+                "conversion_readiness": 3
+            },
+            "top_problems": [
+                "Website optimization needed",
+                "Missing lead capture tools"
+            ],
+            "recommendations": [
+                {
+                    "title": "Performance Optimization",
+                    "description": "Improve site speed and mobile responsiveness.",
+                    "impact": "High"
+                }
+            ],
+            "agency_service_opportunities": [
+                "Web Development",
+                "SEO Marketing"
+            ],
+            "outreach_strategy": "Contact the business via their public info to offer a free consultation."
+        },
+        "report_path": "audits/generated/DTLA_VISUALS_PHOTO_STUDIO_Audit.html",
+        "pdf_path": null,
+        "lead": {
+            "name": "DTLA VISUALS PHOTO STUDIO",
+            "website": "https://dtlavisuals.com/",
+            "phone": "+15597770729",
+            "address": "Address: 719 S Los Angeles St, Los Angeles, CA 90014, United States ",
+            "rating": "5.0 stars 24 Reviews",
+            "review_count": 0,
+            "category": "Photography studio",
+            "years_active": null,
+            "business_hours": null,
+            "is_open_now": null,
+            "photos_count": 0,
+            "recent_reviews": [],
+            "niche": "Photography Studio",
+            "city": "Los Angeles, CA",
+            "tech_audit": {
+                "url": "https://dtlavisuals.com/",
+                "reachable": true,
+                "responsive": true,
+                "ssl": true,
+                "load_time": 2.08,
+                "seo_h1": true,
+                "seo_h1_count": 1,
+                "meta_desc": false,
+                "meta_desc_length": 0,
+                "title_tag": "403 - Forbidden",
+                "title_length": 15,
+                "has_sitemap": false,
+                "has_robots_txt": true,
+                "has_favicon": false,
+                "has_schema_markup": false,
+                "has_og_tags": false,
+                "has_twitter_cards": false,
+                "alt_text_coverage": 0,
+                "page_size_kb": 73.43,
+                "image_count": 0,
+                "script_count": 0,
+                "stylesheet_count": 1,
+                "word_count": 13,
+                "has_cta": false,
+                "has_testimonials": false,
+                "contact_email": null,
+                "phone": "403",
+                "whatsapp_button": false,
+                "booking_system": true,
+                "live_chat": false,
+                "contact_form": false,
+                "instagram_link": null,
+                "facebook_link": null,
+                "linkedin_link": null,
+                "twitter_link": null,
+                "errors": [
+                    "Missing meta description"
+                ],
+                "warnings": [
+                    "Title length (15) not optimal (30-60 chars)",
+                    "Only 0% images have alt text",
+                    "Thin content: only 13 words"
+                ]
+            },
+            "sentiment_analysis": null,
+            "service_gaps": []
+        }
+    }
+]

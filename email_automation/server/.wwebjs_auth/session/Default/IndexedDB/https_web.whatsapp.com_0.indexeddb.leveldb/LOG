@@ -1,0 +1,17 @@
+2025/12/30-20:54:20.906 1140 Reusing MANIFEST C:\Users\muham\OneDrive\Desktop\Coding\email_automation\server\.wwebjs_auth\session\Default\IndexedDB\https_web.whatsapp.com_0.indexeddb.leveldb/MANIFEST-000001
+2025/12/30-20:54:20.907 1140 Recovering log #776
+2025/12/30-20:54:21.206 1140 Reusing old log C:\Users\muham\OneDrive\Desktop\Coding\email_automation\server\.wwebjs_auth\session\Default\IndexedDB\https_web.whatsapp.com_0.indexeddb.leveldb/000776.log 
+2025/12/30-20:54:24.093 3a08 Level-0 table #783: started
+2025/12/30-20:54:24.126 3a08 Level-0 table #783: 776188 bytes OK
+2025/12/30-20:54:24.127 3a08 Delete type=0 #776
+2025/12/30-20:54:24.128 3a08 Manual compaction at level-0 from '\x00\xd8\x00\x00\x00' @ 72057594037927935 : 1 .. '\x00\xd9\x00\x00\x00' @ 0 : 0; will stop at (end)
+2025/12/30-20:54:24.260 1140 Compacting 1@1 + 3@2 files
+2025/12/30-20:54:24.460 1140 Generated table #784@1: 85314 keys, 2235409 bytes
+2025/12/30-20:54:24.753 1140 Generated table #785@1: 83739 keys, 2418347 bytes
+2025/12/30-20:54:24.937 1140 Generated table #786@1: 34904 keys, 2185505 bytes
+2025/12/30-20:54:24.937 1140 Compacted 1@1 + 3@2 files => 6839261 bytes
+2025/12/30-20:54:24.938 1140 compacted to: files[ 0 0 3 0 0 0 0 ]
+2025/12/30-20:54:24.939 1140 Delete type=2 #778
+2025/12/30-20:54:24.939 1140 Delete type=2 #779
+2025/12/30-20:54:24.939 1140 Delete type=2 #780
+2025/12/30-20:54:24.939 1140 Delete type=2 #783

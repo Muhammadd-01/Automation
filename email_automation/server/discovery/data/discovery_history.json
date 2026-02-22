@@ -1,0 +1,29 @@
+[
+  {
+    "sessionId": "sess_1767109942778",
+    "niche": "Photography Studio",
+    "location": "Los Angeles, CA",
+    "count": 3,
+    "timestamp": "2025-12-30T15:52:22.778Z",
+    "status": "completed",
+    "leadCount": 3
+  },
+  {
+    "sessionId": "sess_1767109852634",
+    "niche": "Photography Studio",
+    "location": "Brisbane, Australia",
+    "count": 3,
+    "timestamp": "2025-12-30T15:50:52.634Z",
+    "status": "completed",
+    "leadCount": 3
+  },
+  {
+    "sessionId": "sess_1767109156661",
+    "niche": "Restaurant",
+    "location": "Karachi, Pakistan",
+    "count": 3,
+    "timestamp": "2025-12-30T15:39:16.663Z",
+    "status": "completed",
+    "leadCount": 3
+  }
+]

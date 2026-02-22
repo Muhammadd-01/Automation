@@ -251,41 +251,73 @@ class _EmailHubScreenState extends ConsumerState<EmailHubScreen>
 
 // ── Seeding Logic ────────────────────────────────────────────────────────
 class TemplateSeeder {
+  static const String _footer = '''
+<hr style="border: none; border-top: 1px solid #e5e7eb; margin: 30px 0;" />
+<p style="font-size: 14px; color: #6b7280;">
+<strong>Nexovate Digital</strong> — Your Digital Growth Partner<br>
+🌐 <a href="https://nexovate-digital.vercel.app/" style="color: #3b82f6;">nexovate-digital.vercel.app</a><br>
+📱 WhatsApp: <a href="https://wa.me/923128538773" style="color: #22c55e;">+92 312 8538773</a><br>
+📸 Instagram: <a href="https://instagram.com/affann_.12" style="color: #ec4899;">@affann_.12</a><br>
+💼 LinkedIn: <a href="https://linkedin.com/company/nexovate-digital" style="color: #0077b5;">Nexovate Digital</a><br>
+📘 Facebook: <a href="https://facebook.com/nexovatedigital" style="color: #1877f2;">Nexovate Digital</a>
+</p>''';
+
   static const List<Map<String, dynamic>> templates = [
     {
-      'title': 'Web Development Outreach',
+      'title': 'Software Development',
+      'subject': 'Scalable Software Solutions for {businessName}',
+      'category': 'software_development',
+      'content':
+          '<p>Hi {name},</p><p>Looking for <strong>scalable and high-performance software solutions</strong>?</p><p>At <strong>Nexovate Digital</strong>, we build custom software systems using <em>Laravel, .NET, Node.js, and Python</em> — tailored for startups and enterprises at a fraction of global market rates.</p><p>From dashboards to automation tools, we code reliable solutions that grow with your business.</p><p><strong>Let\'s discuss your project!</strong></p>$_footer',
+    },
+    {
+      'title': 'Web Development',
       'subject': 'Transform Your Online Presence — {businessName}',
-      'category': 'web-dev',
+      'category': 'web_development',
       'content':
-          '<div style="font-family:Inter,Arial,sans-serif;max-width:600px;margin:0 auto;background:#fff;border-radius:12px;overflow:hidden;border:1px solid #e5e7eb"><div style="background:linear-gradient(135deg,#6366f1,#8b5cf6);padding:32px;text-align:center"><h1 style="color:#fff;font-size:24px;margin:0">🚀 Let\'s Build Something Amazing</h1><p style="color:rgba(255,255,255,.85);margin:8px 0 0">Custom Web Solutions for Growing Businesses</p></div><div style="padding:32px"><p style="color:#374151;font-size:15px">Hi {name},</p><p style="color:#374151;font-size:15px">I noticed {businessName} could benefit from a modern, high-converting website. In today\'s digital world, your website is your #1 sales tool.</p><p style="color:#374151;font-size:15px">We specialize in:</p><ul style="color:#374151;font-size:15px;line-height:1.8"><li>⚡ Lightning-fast websites (Core Web Vitals optimized)</li><li>📱 Mobile-first responsive design</li><li>🔍 SEO-ready structure from day one</li><li>🛒 E-commerce & booking integrations</li></ul><div style="text-align:center;margin:24px 0"><a href="#" style="background:#6366f1;color:#fff;padding:14px 32px;border-radius:8px;text-decoration:none;font-weight:600;font-size:15px">Book a Free Consultation →</a></div><p style="color:#6b7280;font-size:13px">Best regards,<br><strong>Nexovate Digital Team</strong><br>nexovatedigital.co@gmail.com</p></div></div>',
+          '<p>Hi {name},</p><p>Need a <strong>modern, responsive, and SEO-friendly website</strong>?</p><p>Nexovate Digital specializes in cutting-edge web development using <em>React, Next.js, Angular, and TailwindCSS</em>.</p><p>Whether it\'s a landing page or a full enterprise system — we deliver <strong>fast, secure, and futuristic digital platforms</strong>.</p><p>Ready to elevate your online presence?</p>$_footer',
     },
     {
-      'title': 'Digital Marketing Proposal',
-      'subject': 'Grow {businessName}\'s Revenue with Proven Digital Marketing',
-      'category': 'marketing',
+      'title': 'Mobile App Development',
+      'subject': 'Your Business in Every Pocket — {businessName}',
+      'category': 'mobile_app_development',
       'content':
-          '<div style="font-family:Inter,Arial,sans-serif;max-width:600px;margin:0 auto;background:#fff;border-radius:12px;overflow:hidden;border:1px solid #e5e7eb"><div style="background:linear-gradient(135deg,#f59e0b,#ef4444);padding:32px;text-align:center"><h1 style="color:#fff;font-size:24px;margin:0">📈 Scale Your Business Digitally</h1><p style="color:rgba(255,255,255,.85);margin:8px 0 0">Data-Driven Marketing That Delivers ROI</p></div><div style="padding:32px"><p style="color:#374151;font-size:15px">Hi {name},</p><p style="color:#374151;font-size:15px">Is {businessName} getting the leads and sales it deserves online? Most businesses leave thousands of dollars on the table with ineffective digital marketing.</p><p style="color:#374151;font-size:15px">Our marketing services include:</p><ul style="color:#374151;font-size:15px;line-height:1.8"><li>🎯 Google & Meta Ads Management</li><li>📧 Email marketing automation</li><li>📱 Social media growth strategy</li><li>📊 Monthly analytics & reporting</li></ul><p style="color:#374151;font-size:15px"><strong>Average client result: 3x ROI within 90 days.</strong></p><div style="text-align:center;margin:24px 0"><a href="#" style="background:#f59e0b;color:#fff;padding:14px 32px;border-radius:8px;text-decoration:none;font-weight:600;font-size:15px">Get My Free Audit →</a></div><p style="color:#6b7280;font-size:13px">Best regards,<br><strong>Nexovate Digital</strong></p></div></div>',
+          '<p>Hi {name},</p><p>Want to reach your customers on <strong>iOS & Android</strong>?</p><p>We design and develop mobile apps using <em>Flutter and React Native</em> — with seamless UI, smooth performance, and cloud-powered backends.</p><p>Let\'s turn your app idea into reality!</p>$_footer',
     },
     {
-      'title': 'SEO Services Pitch',
-      'subject': 'Is {businessName} Showing Up on Google? Let\'s Fix That.',
+      'title': 'Graphic Design',
+      'subject': 'Professional Branding for {businessName}',
+      'category': 'graphic_design',
+      'content':
+          '<p>Hi {name},</p><p>Looking to <strong>define your brand identity</strong>?</p><p>From branding kits to vector illustrations, our designers craft visuals that make your business stand out.</p><ul><li>🎨 Logo Design & Branding</li><li>📦 Packaging Design</li><li>✨ Vector Illustrations</li><li>📱 Social Media Graphics</li></ul>$_footer',
+    },
+    {
+      'title': 'UI/UX Design',
+      'subject': 'Optimize Your Conversions — {businessName}',
+      'category': 'ui_ux_design',
+      'content':
+          '<p>Hi {name},</p><p>Is your website or app <strong>converting visitors into customers</strong>?</p><p>We design sleek, user-friendly interfaces backed by <em>user research and modern design principles</em>.</p>$_footer',
+    },
+    {
+      'title': 'SEO Services',
+      'subject': 'Rank on Page 1 of Google — {businessName}',
       'category': 'seo',
       'content':
-          '<div style="font-family:Inter,Arial,sans-serif;max-width:600px;margin:0 auto;background:#fff;border-radius:12px;overflow:hidden;border:1px solid #e5e7eb"><div style="background:linear-gradient(135deg,#10b981,#065f46);padding:32px;text-align:center"><h1 style="color:#fff;font-size:24px;margin:0">🔍 Dominate Google Search Results</h1><p style="color:rgba(255,255,255,.85);margin:8px 0 0">SEO That Drives Real Organic Traffic</p></div><div style="padding:32px"><p style="color:#374151;font-size:15px">Hi {name},</p><p style="color:#374151;font-size:15px">Did you know that 93% of online experiences begin with a search engine? If {businessName} isn\'t ranking on page 1, your competitors are getting your customers.</p><p style="color:#374151;font-size:15px">Our SEO package includes:</p><ul style="color:#374151;font-size:15px;line-height:1.8"><li>🔎 Full technical SEO audit</li><li>📝 Content strategy & keyword optimization</li><li>🔗 High-quality backlink building</li><li>📍 Local SEO & Google Business optimization</li><li>📈 Monthly ranking reports</li></ul><div style="text-align:center;margin:24px 0"><a href="#" style="background:#10b981;color:#fff;padding:14px 32px;border-radius:8px;text-decoration:none;font-weight:600;font-size:15px">Check My Rankings for Free →</a></div><p style="color:#6b7280;font-size:13px">Best regards,<br><strong>Nexovate Digital</strong></p></div></div>',
+          '<p>Hi {name},</p><p>Want to <strong>rank higher on Google</strong>?</p><p>Our SEO services deliver real results: Keyword Research, Quality Backlinks, On-Page Optimization, and Analytics.</p>$_footer',
     },
     {
-      'title': 'Social Media Management',
-      'subject': 'Let Us Handle {businessName}\'s Social Media',
-      'category': 'social-media',
+      'title': 'Digital Marketing',
+      'subject': 'Grow Your Brand Online — {businessName}',
+      'category': 'digital_marketing',
       'content':
-          '<div style="font-family:Inter,Arial,sans-serif;max-width:600px;margin:0 auto;background:#fff;border-radius:12px;overflow:hidden;border:1px solid #e5e7eb"><div style="background:linear-gradient(135deg,#e1306c,#833ab4,#f77737);padding:32px;text-align:center"><h1 style="color:#fff;font-size:24px;margin:0">📱 Build Your Brand on Social Media</h1><p style="color:rgba(255,255,255,.85);margin:8px 0 0">Consistent, Engaging Content — Done For You</p></div><div style="padding:32px"><p style="color:#374151;font-size:15px">Hi {name},</p><p style="color:#374151;font-size:15px">Managing social media for {businessName} while running a business is exhausting. We handle everything — strategy, content creation, posting, and engagement.</p><div style="text-align:center;margin:24px 0"><a href="#" style="background:#e1306c;color:#fff;padding:14px 32px;border-radius:8px;text-decoration:none;font-weight:600;font-size:15px">Grow My Social Media →</a></div><p style="color:#6b7280;font-size:13px">Best regards,<br><strong>Nexovate Digital</strong></p></div></div>',
+          '<p>Hi {name},</p><p>Ready to <strong>grow your brand online</strong>?</p><p>We handle: Social media growth, Ad campaigns (Meta, Google), Content Marketing, and Brand Management.</p>$_footer',
     },
     {
-      'title': 'Follow-Up — Check In',
-      'subject': 'Quick Follow-Up — {businessName}',
-      'category': 'follow-up',
+      'title': 'Shopify Store Development',
+      'subject': 'Premium Shopify Store for {businessName}',
+      'category': 'shopify',
       'content':
-          '<div style="font-family:Inter,Arial,sans-serif;max-width:600px;margin:0 auto;background:#fff;border-radius:12px;overflow:hidden;border:1px solid #e5e7eb"><div style="background:#f8fafc;padding:24px;border-bottom:1px solid #e5e7eb;text-align:center"><h2 style="color:#1f2937;margin:0;font-size:20px">👋 Still Thinking About It?</h2></div><div style="padding:32px"><p style="color:#374151;font-size:15px">Hi {name},</p><p style="color:#374151;font-size:15px">I wanted to follow up on my previous message. I understand you\'re busy running {businessName}, so I\'ll keep this brief.</p><p style="color:#374151;font-size:15px">Would you be open to a quick 15-minute call this week?</p><div style="text-align:center;margin:24px 0"><a href="#" style="background:#6366f1;color:#fff;padding:14px 32px;border-radius:8px;text-decoration:none;font-weight:600;font-size:15px">Schedule 15-Min Call →</a></div><p style="color:#6b7280;font-size:13px">Best regards,<br><strong>Nexovate Digital Team</strong></p></div></div>',
+          '<p>Hi {name},</p><p>Want a <strong>premium, high-converting Shopify store</strong>?</p><p>We build complete Shopify solutions: Custom Themes, Product Setup, Payment Integrations, and Apps.</p>$_footer',
     },
   ];
 

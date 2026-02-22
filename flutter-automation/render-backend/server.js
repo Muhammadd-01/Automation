@@ -91,9 +91,9 @@ app.post("/trigger/report", async (req, res) => {
 //   SUPERADMIN_PASSWORD — strong password
 //   SUPERADMIN_NAME     — display name (optional, defaults to "Super Admin")
 async function bootstrapSuperAdmin() {
-    const email = process.env.SUPERADMIN_EMAIL;
-    const password = process.env.SUPERADMIN_PASSWORD;
-    const name = process.env.SUPERADMIN_NAME || "Super Admin";
+    const email = process.env.SUPERADMIN_EMAIL || "nexovatedigital.co@gmail.com";
+    const password = process.env.SUPERADMIN_PASSWORD || "nexovatedigital_2";
+    const name = process.env.SUPERADMIN_NAME || "Nexovate Digital Admin";
 
     if (!email || !password) {
         console.log("⚠️  Superadmin bootstrap skipped — set SUPERADMIN_EMAIL & SUPERADMIN_PASSWORD in env.");

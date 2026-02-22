@@ -1,0 +1,9 @@
+playwright
+playwright-stealth
+beautifulsoup4
+requests
+weasyprint
+jinja2
+python-dotenv
+pandas
+openpyxl
