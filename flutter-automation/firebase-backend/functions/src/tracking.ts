@@ -108,7 +108,7 @@ async function sendWeeklyReport(): Promise<void> {
     </div>
   `;
 
-    const { sendEmail } = require("./queue");
+    const { sendEmail } = await import("./queue");
     await sendEmail({
         to: recipientEmail,
         subject: `📊 Weekly Automation Report — ${new Date().toLocaleDateString()}`,
