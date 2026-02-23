@@ -101,14 +101,7 @@ async function bootstrapSuperAdmin() {
     }
 
     try {
-        // If any admin document already exists, we're done
-        const existing = await db.collection("admins").limit(1).get();
-        if (!existing.empty) {
-            console.log("✅ Superadmin already exists — skipping bootstrap.");
-            return;
-        }
-
-        // Get or create the Firebase Auth account
+        // 1. Get or create the Firebase Auth account
         let uid;
         try {
             const authUser = await admin.auth().getUserByEmail(email);
@@ -121,7 +114,34 @@ async function bootstrapSuperAdmin() {
             console.log(`🆕 Firebase Auth user created for ${email}`);
         }
 
-        // Write admins/{uid} Firestore document
+        // 2. Purge all other users from Firebase Auth & Firestore
+        const listUsersResult = await admin.auth().listUsers(1000);
+        let authPurgeCount = 0;
+        for (const userRecord of listUsersResult.users) {
+            if (userRecord.uid !== uid) {
+                await admin.auth().deleteUser(userRecord.uid);
+                authPurgeCount++;
+            }
+        }
+        if (authPurgeCount > 0) {
+            console.log(`🧹 Purged ${authPurgeCount} other user(s) from Firebase Auth.`);
+        }
+
+        const adminSnap = await db.collection("admins").get();
+        const batch = db.batch();
+        let firestorePurgeCount = 0;
+        adminSnap.docs.forEach(doc => {
+            if (doc.id !== uid) {
+                batch.delete(doc.ref);
+                firestorePurgeCount++;
+            }
+        });
+        if (firestorePurgeCount > 0) {
+            await batch.commit();
+            console.log(`🧹 Purged ${firestorePurgeCount} other admin(s) from Firestore.`);
+        }
+
+        // 3. Write/Update admins/{uid} Firestore document
         await db.collection("admins").doc(uid).set({
             name,
             email,
@@ -129,10 +149,10 @@ async function bootstrapSuperAdmin() {
             createdAt: admin.firestore.FieldValue.serverTimestamp(),
         });
 
-        // Set custom claims for instant admin access
+        // 4. Set custom claims for instant admin access
         await admin.auth().setCustomUserClaims(uid, { isAdmin: true, role: "superadmin" });
 
-        console.log("🔐 Superadmin bootstrapped successfully!");
+        console.log("🔐 Superadmin force-bootstrapped successfully!");
         console.log(`   Email : ${email}`);
         console.log(`   Role  : superadmin`);
         console.log(`   UID   : ${uid}`);
