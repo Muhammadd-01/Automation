@@ -16,9 +16,13 @@ class AppRoutes {
   static const whatsappHub = '/whatsapp';
   static const whatsappContacts = '/whatsapp/contacts';
   static const whatsappTemplates = '/whatsapp/templates';
+  static const whatsappCampaigns = '/whatsapp/campaigns';
+  static const whatsappLogs = '/whatsapp/logs';
   static const instagramHub = '/instagram';
   static const instagramContacts = '/instagram/contacts';
   static const instagramTemplates = '/instagram/templates';
+  static const instagramCampaigns = '/instagram/campaigns';
+  static const instagramLogs = '/instagram/logs';
   static const analytics = '/analytics';
   static const templateAnalytics = '/analytics/templates';
   static const abTesting = '/analytics/ab-testing';
@@ -27,4 +31,5 @@ class AppRoutes {
   static const admins = '/admins';
   static const adminPanel = '/admin-panel';
   static const profile = '/profile';
+  static const webScraper = '/web-scraper';
 }

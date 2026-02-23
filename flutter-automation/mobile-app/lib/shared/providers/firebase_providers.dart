@@ -139,11 +139,111 @@ class ContactsNotifier extends StateNotifier<AsyncValue<List<ContactModel>>> {
   }
 }
 
-final contactsNotifierProvider =
+final emailContactsNotifierProvider =
     StateNotifierProvider<ContactsNotifier, AsyncValue<List<ContactModel>>>((
   ref,
 ) {
   return ContactsNotifier(ref.watch(firestoreProvider));
+});
+
+class WhatsAppContactsNotifier
+    extends StateNotifier<AsyncValue<List<WhatsAppContact>>> {
+  final FirebaseFirestore _db;
+  WhatsAppContactsNotifier(this._db) : super(const AsyncValue.loading());
+
+  Future<void> addContact(WhatsAppContact contact) async {
+    await _db.collection('whatsapp_contacts').add(contact.toFirestore());
+  }
+
+  Future<void> deleteContact(String id) async {
+    await _db.collection('whatsapp_contacts').doc(id).delete();
+  }
+
+  Future<void> updateStatus(String id, String status) async {
+    await _db
+        .collection('whatsapp_contacts')
+        .doc(id)
+        .update({'status': status});
+  }
+
+  Future<int> bulkUploadContacts(List<Map<String, String>> contacts) async {
+    int added = 0;
+    for (final row in contacts) {
+      final phone = row['phone']?.trim();
+      if (phone == null || phone.isEmpty) continue;
+      final existing = await _db
+          .collection('whatsapp_contacts')
+          .where('phone', isEqualTo: phone)
+          .get();
+      if (existing.docs.isNotEmpty) continue;
+      await _db.collection('whatsapp_contacts').add({
+        'name': row['name'] ?? 'There',
+        'phone': phone,
+        'category': row['category'] ?? 'general',
+        'status': 'active',
+        'followUpCount': 0,
+        'inRetryLoop': false,
+        'createdAt': Timestamp.now(),
+      });
+      added++;
+    }
+    return added;
+  }
+}
+
+final whatsappContactsNotifierProvider = StateNotifierProvider<
+    WhatsAppContactsNotifier, AsyncValue<List<WhatsAppContact>>>((ref) {
+  return WhatsAppContactsNotifier(ref.watch(firestoreProvider));
+});
+
+class InstagramContactsNotifier
+    extends StateNotifier<AsyncValue<List<InstagramContact>>> {
+  final FirebaseFirestore _db;
+  InstagramContactsNotifier(this._db) : super(const AsyncValue.loading());
+
+  Future<void> addContact(InstagramContact contact) async {
+    await _db.collection('instagram_contacts').add(contact.toFirestore());
+  }
+
+  Future<void> deleteContact(String id) async {
+    await _db.collection('instagram_contacts').doc(id).delete();
+  }
+
+  Future<void> updateStatus(String id, String status) async {
+    await _db
+        .collection('instagram_contacts')
+        .doc(id)
+        .update({'status': status});
+  }
+
+  Future<int> bulkUploadContacts(List<Map<String, String>> contacts) async {
+    int added = 0;
+    for (final row in contacts) {
+      final username = row['username']?.trim() ?? row['handle']?.trim();
+      if (username == null || username.isEmpty) continue;
+      final existing = await _db
+          .collection('instagram_contacts')
+          .where('username', isEqualTo: username)
+          .get();
+      if (existing.docs.isNotEmpty) continue;
+      await _db.collection('instagram_contacts').add({
+        'username': username,
+        'name': row['name'],
+        'category': row['category'] ?? 'general',
+        'status': 'active',
+        'followUpCount': 0,
+        'inRetryLoop': false,
+        'createdAt': Timestamp.now(),
+      });
+      added++;
+    }
+    return added;
+  }
+}
+
+final instagramContactsNotifierProvider = StateNotifierProvider<
+    InstagramContactsNotifier, AsyncValue<List<InstagramContact>>>((ref) {
+  return InstagramContactsNotifier(ref.watch(firestoreProvider));
 });
 
 // ===== CAMPAIGNS =====
@@ -156,9 +256,30 @@ final campaignsStreamProvider = StreamProvider<List<CampaignModel>>((ref) {
       .map((snap) => snap.docs.map(CampaignModel.fromFirestore).toList());
 });
 
+final whatsappCampaignsStreamProvider =
+    StreamProvider<List<CampaignModel>>((ref) {
+  return ref
+      .watch(firestoreProvider)
+      .collection('whatsapp_campaigns')
+      .orderBy('createdAt', descending: true)
+      .snapshots()
+      .map((snap) => snap.docs.map(CampaignModel.fromFirestore).toList());
+});
+
+final instagramCampaignsStreamProvider =
+    StreamProvider<List<CampaignModel>>((ref) {
+  return ref
+      .watch(firestoreProvider)
+      .collection('instagram_campaigns')
+      .orderBy('createdAt', descending: true)
+      .snapshots()
+      .map((snap) => snap.docs.map(CampaignModel.fromFirestore).toList());
+});
+
 class CampaignsNotifier extends StateNotifier<void> {
   final FirebaseFirestore _db;
-  CampaignsNotifier(this._db) : super(null);
+  final String _collection;
+  CampaignsNotifier(this._db, this._collection) : super(null);
 
   Future<void> createCampaign({
     required String title,
@@ -166,7 +287,7 @@ class CampaignsNotifier extends StateNotifier<void> {
     required String category,
     required int sequenceDay,
   }) async {
-    await _db.collection('campaigns').add({
+    await _db.collection(_collection).add({
       'title': title,
       'content': content,
       'category': category,
@@ -177,24 +298,34 @@ class CampaignsNotifier extends StateNotifier<void> {
   }
 
   Future<void> updateCampaign(String id, Map<String, dynamic> data) async {
-    await _db.collection('campaigns').doc(id).update(data);
+    await _db.collection(_collection).doc(id).update(data);
   }
 
   Future<void> deleteCampaign(String id) async {
-    await _db.collection('campaigns').doc(id).delete();
+    await _db.collection(_collection).doc(id).delete();
   }
 
   Future<void> toggleActive(String id, bool active) async {
-    await _db.collection('campaigns').doc(id).update({'active': active});
+    await _db.collection(_collection).doc(id).update({'active': active});
   }
 }
 
 final campaignsNotifierProvider =
     StateNotifierProvider<CampaignsNotifier, void>((ref) {
-  return CampaignsNotifier(ref.watch(firestoreProvider));
+  return CampaignsNotifier(ref.watch(firestoreProvider), 'campaigns');
 });
 
-// ===== EMAIL LOGS =====
+final whatsappCampaignsNotifierProvider =
+    StateNotifierProvider<CampaignsNotifier, void>((ref) {
+  return CampaignsNotifier(ref.watch(firestoreProvider), 'whatsapp_campaigns');
+});
+
+final instagramCampaignsNotifierProvider =
+    StateNotifierProvider<CampaignsNotifier, void>((ref) {
+  return CampaignsNotifier(ref.watch(firestoreProvider), 'instagram_campaigns');
+});
+
+// ===== LOGS =====
 final emailLogsStreamProvider = StreamProvider<List<EmailLogModel>>((ref) {
   return ref
       .watch(firestoreProvider)
@@ -203,6 +334,28 @@ final emailLogsStreamProvider = StreamProvider<List<EmailLogModel>>((ref) {
       .limit(200)
       .snapshots()
       .map((snap) => snap.docs.map(EmailLogModel.fromFirestore).toList());
+});
+
+final whatsappLogsStreamProvider =
+    StreamProvider<List<WhatsAppLogModel>>((ref) {
+  return ref
+      .watch(firestoreProvider)
+      .collection('whatsapp_logs')
+      .orderBy('sentAt', descending: true)
+      .limit(200)
+      .snapshots()
+      .map((snap) => snap.docs.map(WhatsAppLogModel.fromFirestore).toList());
+});
+
+final instagramLogsStreamProvider =
+    StreamProvider<List<InstagramLogModel>>((ref) {
+  return ref
+      .watch(firestoreProvider)
+      .collection('instagram_logs')
+      .orderBy('sentAt', descending: true)
+      .limit(200)
+      .snapshots()
+      .map((snap) => snap.docs.map(InstagramLogModel.fromFirestore).toList());
 });
 
 // ===== EMAIL QUEUE =====
@@ -221,7 +374,6 @@ final analyticsProvider = FutureProvider<Map<String, dynamic>>((ref) async {
   final db = ref.watch(firestoreProvider);
   final today = DateTime.now();
   final todayStart = DateTime(today.year, today.month, today.day);
-  final weekAgo = today.subtract(const Duration(days: 7));
 
   final results = await Future.wait([
     db.collection('contacts').count().get(),
@@ -239,15 +391,29 @@ final analyticsProvider = FutureProvider<Map<String, dynamic>>((ref) async {
     db.collection('whatsapp_contacts').count().get(),
     db.collection('instagram_contacts').count().get(),
     db
-        .collection('email_logs')
+        .collection('whatsapp_logs')
         .where('status', isEqualTo: 'sent')
-        .where('sentAt', isGreaterThanOrEqualTo: Timestamp.fromDate(todayStart))
+        .count()
+        .get(),
+    db
+        .collection('whatsapp_logs')
+        .where('status', isEqualTo: 'failed')
+        .count()
+        .get(),
+    db
+        .collection('instagram_logs')
+        .where('status', isEqualTo: 'sent')
+        .count()
+        .get(),
+    db
+        .collection('instagram_logs')
+        .where('status', isEqualTo: 'failed')
         .count()
         .get(),
     db
         .collection('email_logs')
         .where('status', isEqualTo: 'sent')
-        .where('sentAt', isGreaterThanOrEqualTo: Timestamp.fromDate(weekAgo))
+        .where('sentAt', isGreaterThanOrEqualTo: Timestamp.fromDate(todayStart))
         .count()
         .get(),
     db
@@ -258,31 +424,39 @@ final analyticsProvider = FutureProvider<Map<String, dynamic>>((ref) async {
   ]);
 
   final totalContacts = (results[0] as AggregateQuerySnapshot).count ?? 0;
-  final totalSent = (results[1] as AggregateQuerySnapshot).count ?? 0;
-  final totalFailed = (results[2] as AggregateQuerySnapshot).count ?? 0;
+  final totalEmailsSent = (results[1] as AggregateQuerySnapshot).count ?? 0;
+  final totalEmailsFailed = (results[2] as AggregateQuerySnapshot).count ?? 0;
   final activeCampaigns = (results[3] as AggregateQuerySnapshot).count ?? 0;
   final whatsappContacts = (results[4] as AggregateQuerySnapshot).count ?? 0;
   final igContacts = (results[5] as AggregateQuerySnapshot).count ?? 0;
-  final sentToday = (results[6] as AggregateQuerySnapshot).count ?? 0;
-  final sentWeek = (results[7] as AggregateQuerySnapshot).count ?? 0;
-  final recentLogs = (results[8] as QuerySnapshot)
+  final totalWaSent = (results[6] as AggregateQuerySnapshot).count ?? 0;
+  final totalWaFailed = (results[7] as AggregateQuerySnapshot).count ?? 0;
+  final totalIgSent = (results[8] as AggregateQuerySnapshot).count ?? 0;
+  final totalIgFailed = (results[9] as AggregateQuerySnapshot).count ?? 0;
+  final emailsToday = (results[10] as AggregateQuerySnapshot).count ?? 0;
+  final recentLogs = (results[11] as QuerySnapshot)
       .docs
       .map(EmailLogModel.fromFirestore)
       .toList();
 
+  final totalSent = totalEmailsSent + totalWaSent + totalIgSent;
+  final totalFailed = totalEmailsFailed + totalWaFailed + totalIgFailed;
   final total = totalSent + totalFailed;
   final successRate =
       total > 0 ? ((totalSent / total) * 100).toStringAsFixed(1) : '0.0';
 
   return {
     'totalContacts': totalContacts,
-    'totalEmailsSent': totalSent,
-    'totalEmailsFailed': totalFailed,
+    'totalEmailsSent': totalEmailsSent,
+    'totalEmailsFailed': totalEmailsFailed,
+    'totalWaSent': totalWaSent,
+    'totalWaFailed': totalWaFailed,
+    'totalIgSent': totalIgSent,
+    'totalIgFailed': totalIgFailed,
     'activeCampaigns': activeCampaigns,
     'whatsappContacts': whatsappContacts,
     'igContacts': igContacts,
-    'sentToday': sentToday,
-    'sentWeek': sentWeek,
+    'emailsToday': emailsToday,
     'successRate': successRate,
     'recentLogs': recentLogs,
   };
@@ -323,4 +497,33 @@ final instagramContactsStreamProvider = StreamProvider<List<InstagramContact>>((
       .orderBy('createdAt', descending: true)
       .snapshots()
       .map((snap) => snap.docs.map(InstagramContact.fromFirestore).toList());
+});
+// ===== TEMPLATES =====
+final templatesStreamProvider = StreamProvider<List<TemplateModel>>((ref) {
+  return ref
+      .watch(firestoreProvider)
+      .collection('email_templates')
+      .orderBy('createdAt', descending: true)
+      .snapshots()
+      .map((snap) => snap.docs.map(TemplateModel.fromFirestore).toList());
+});
+
+final whatsappTemplatesStreamProvider =
+    StreamProvider<List<TemplateModel>>((ref) {
+  return ref
+      .watch(firestoreProvider)
+      .collection('whatsapp_templates')
+      .orderBy('createdAt', descending: true)
+      .snapshots()
+      .map((snap) => snap.docs.map(TemplateModel.fromFirestore).toList());
+});
+
+final instagramTemplatesStreamProvider =
+    StreamProvider<List<TemplateModel>>((ref) {
+  return ref
+      .watch(firestoreProvider)
+      .collection('instagram_templates')
+      .orderBy('createdAt', descending: true)
+      .snapshots()
+      .map((snap) => snap.docs.map(TemplateModel.fromFirestore).toList());
 });

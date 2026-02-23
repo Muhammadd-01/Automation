@@ -3,49 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import '../../../core/theme/app_theme.dart';
-
-// Shared template model
-class TemplateModel {
-  final String id;
-  final String title;
-  final String content;
-  final String? subject;
-  final String category;
-  final bool active;
-  final DateTime createdAt;
-
-  const TemplateModel({
-    required this.id,
-    required this.title,
-    required this.content,
-    this.subject,
-    required this.category,
-    this.active = true,
-    required this.createdAt,
-  });
-
-  factory TemplateModel.fromFirestore(DocumentSnapshot doc) {
-    final d = doc.data() as Map<String, dynamic>;
-    return TemplateModel(
-      id: doc.id,
-      title: d['title'] ?? '',
-      content: d['content'] ?? '',
-      subject: d['subject'],
-      category: d['category'] ?? 'general',
-      active: d['active'] ?? true,
-      createdAt: (d['createdAt'] as Timestamp?)?.toDate() ?? DateTime.now(),
-    );
-  }
-
-  Map<String, dynamic> toFirestore() => {
-    'title': title,
-    'content': content,
-    'subject': subject,
-    'category': category,
-    'active': active,
-    'createdAt': Timestamp.fromDate(createdAt),
-  };
-}
+import '../../../shared/providers/app_models.dart';
 
 class EmailTemplatesScreen extends StatelessWidget {
   const EmailTemplatesScreen({super.key});
@@ -176,26 +134,29 @@ class _TemplateScreenState extends ConsumerState<_TemplateScreen> {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      widget.title,
-                      style: GoogleFonts.inter(
-                        fontSize: 24,
-                        fontWeight: FontWeight.bold,
-                        color: AppTheme.darkText,
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        widget.title,
+                        style: GoogleFonts.inter(
+                          fontSize: 22,
+                          fontWeight: FontWeight.bold,
+                          color: AppTheme.darkText,
+                        ),
                       ),
-                    ),
-                    Text(
-                      widget.subtitle,
-                      style: GoogleFonts.inter(
-                        fontSize: 13,
-                        color: AppTheme.darkTextSecondary,
+                      Text(
+                        widget.subtitle,
+                        style: GoogleFonts.inter(
+                          fontSize: 13,
+                          color: AppTheme.darkTextSecondary,
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
+                const SizedBox(width: 16),
                 ElevatedButton.icon(
                   icon: const Icon(Icons.add_rounded, size: 16),
                   label: const Text('New Template'),
@@ -225,40 +186,83 @@ class _TemplateScreenState extends ConsumerState<_TemplateScreen> {
                     ),
                   ),
                   const SizedBox(height: 16),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: TextField(
-                          controller: _titleCtrl,
-                          style: const TextStyle(color: AppTheme.darkText),
-                          decoration: const InputDecoration(
-                            labelText: 'Template Title *',
+                  ConstrainedBox(
+                    constraints: BoxConstraints(
+                      maxHeight: MediaQuery.of(context).size.height * 0.6,
+                    ),
+                    child: SingleChildScrollView(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Expanded(
+                                flex: 2,
+                                child: TextField(
+                                  controller: _titleCtrl,
+                                  style:
+                                      const TextStyle(color: AppTheme.darkText),
+                                  decoration: const InputDecoration(
+                                    labelText: 'Template Title *',
+                                  ),
+                                ),
+                              ),
+                              if (MediaQuery.of(context).size.width > 600) ...[
+                                const SizedBox(width: 12),
+                                if (widget.hasSubject)
+                                  Expanded(
+                                    flex: 2,
+                                    child: TextField(
+                                      controller: _subjectCtrl,
+                                      style: const TextStyle(
+                                        color: AppTheme.darkText,
+                                      ),
+                                      decoration: const InputDecoration(
+                                        labelText: 'Email Subject',
+                                      ),
+                                    ),
+                                  ),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  flex: 1,
+                                  child: TextField(
+                                    controller: _categoryCtrl,
+                                    style: const TextStyle(
+                                      color: AppTheme.darkText,
+                                    ),
+                                    decoration: const InputDecoration(
+                                      labelText: 'Category',
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ],
                           ),
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      if (widget.hasSubject)
-                        Expanded(
-                          child: TextField(
-                            controller: _subjectCtrl,
-                            style: const TextStyle(color: AppTheme.darkText),
-                            decoration: const InputDecoration(
-                              labelText: 'Email Subject',
+                          if (MediaQuery.of(context).size.width <= 600) ...[
+                            const SizedBox(height: 12),
+                            if (widget.hasSubject) ...[
+                              TextField(
+                                controller: _subjectCtrl,
+                                style:
+                                    const TextStyle(color: AppTheme.darkText),
+                                decoration: const InputDecoration(
+                                  labelText: 'Email Subject',
+                                ),
+                              ),
+                              const SizedBox(height: 12),
+                            ],
+                            TextField(
+                              controller: _categoryCtrl,
+                              style: const TextStyle(color: AppTheme.darkText),
+                              decoration: const InputDecoration(
+                                labelText: 'Category',
+                              ),
                             ),
-                          ),
-                        ),
-                      if (widget.hasSubject) const SizedBox(width: 12),
-                      SizedBox(
-                        width: 180,
-                        child: TextField(
-                          controller: _categoryCtrl,
-                          style: const TextStyle(color: AppTheme.darkText),
-                          decoration: const InputDecoration(
-                            labelText: 'Category',
-                          ),
-                        ),
+                          ],
+                        ],
                       ),
-                    ],
+                    ),
                   ),
                   const SizedBox(height: 12),
                   // Placeholder hint
@@ -352,22 +356,47 @@ class _TemplateScreenState extends ConsumerState<_TemplateScreen> {
               Icon(widget.icon, color: widget.accentColor, size: 20),
               const SizedBox(width: 10),
               Expanded(
-                child: Text(
-                  t.title,
-                  style: GoogleFonts.inter(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                    color: AppTheme.darkText,
-                  ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      t.title,
+                      style: GoogleFonts.inter(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                        color: AppTheme.darkText,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    if (MediaQuery.of(context).size.width < 500)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 4),
+                        child: Row(
+                          children: [
+                            _Tag(t.category, widget.accentColor),
+                            const SizedBox(width: 4),
+                            _Tag(
+                              t.active ? 'Active' : 'Inactive',
+                              t.active ? AppTheme.secondary : AppTheme.danger,
+                            ),
+                          ],
+                        ),
+                      ),
+                  ],
                 ),
               ),
-              _Tag(t.category, widget.accentColor),
-              const SizedBox(width: 8),
-              _Tag(
-                t.active ? 'Active' : 'Inactive',
-                t.active ? AppTheme.secondary : AppTheme.danger,
-              ),
+              if (MediaQuery.of(context).size.width >= 500) ...[
+                _Tag(t.category, widget.accentColor),
+                const SizedBox(width: 8),
+                _Tag(
+                  t.active ? 'Active' : 'Inactive',
+                  t.active ? AppTheme.secondary : AppTheme.danger,
+                ),
+              ],
+              const SizedBox(width: 4),
               IconButton(
+                visualDensity: VisualDensity.compact,
                 icon: const Icon(
                   Icons.edit_rounded,
                   size: 16,
@@ -376,6 +405,7 @@ class _TemplateScreenState extends ConsumerState<_TemplateScreen> {
                 onPressed: () => _openForm(t),
               ),
               IconButton(
+                visualDensity: VisualDensity.compact,
                 icon: const Icon(
                   Icons.delete_rounded,
                   size: 16,

@@ -21,14 +21,7 @@ final waLogsStreamProvider = StreamProvider<QuerySnapshot>((ref) {
       .snapshots();
 });
 
-final waTemplatesStreamProvider =
-    StreamProvider<List<Map<String, dynamic>>>((ref) {
-  return FirebaseFirestore.instance
-      .collection('whatsapp_templates')
-      .orderBy('createdAt', descending: true)
-      .snapshots()
-      .map((s) => s.docs.map((d) => {'id': d.id, ...d.data()}).toList());
-});
+final waTemplatesStreamProvider = whatsappTemplatesStreamProvider;
 
 final waCredentialsProvider = StreamProvider<DocumentSnapshot>((ref) {
   return FirebaseFirestore.instance
@@ -259,15 +252,15 @@ class _BulkSendButtonState extends ConsumerState<_BulkSendButton> {
                             child: ListView(
                               scrollDirection: Axis.horizontal,
                               children: templates
-                                  .map((t) => Padding(
+                                  .map((TemplateModel t) => Padding(
                                         padding:
                                             const EdgeInsets.only(right: 8),
                                         child: ActionChip(
-                                          label: Text(t['title'] ?? 'N/A',
+                                          label: Text(t.title,
                                               style: TextStyle(fontSize: 11)),
                                           backgroundColor: AppTheme.darkBg,
-                                          onPressed: () => setDlgState(() =>
-                                              _msgCtrl.text = t['content']),
+                                          onPressed: () => setDlgState(
+                                              () => _msgCtrl.text = t.content),
                                         ),
                                       ))
                                   .toList(),
@@ -881,9 +874,9 @@ class _SingleSendDialogState extends ConsumerState<_SingleSendDialog> {
                 value: _templateCtrl.text.isEmpty ? null : _templateCtrl.text,
                 style: const TextStyle(color: AppTheme.darkText, fontSize: 13),
                 items: templates
-                    .map((t) => DropdownMenuItem(
-                          value: t['name'] as String,
-                          child: Text(t['name'] as String),
+                    .map((TemplateModel t) => DropdownMenuItem(
+                          value: t.title,
+                          child: Text(t.title),
                         ))
                     .toList(),
                 onChanged: (v) => setState(() => _templateCtrl.text = v!),
@@ -955,7 +948,6 @@ class _TemplatesTabState extends ConsumerState<_TemplatesTab> {
 
   @override
   Widget build(BuildContext context) {
-    final snap = FirebaseFirestore.instance.collection('whatsapp_templates');
     return Column(children: [
       Padding(
         padding: const EdgeInsets.symmetric(horizontal: 24),
@@ -1004,59 +996,62 @@ class _TemplatesTabState extends ConsumerState<_TemplatesTab> {
           ]),
         ),
       Expanded(
-        child: StreamBuilder<QuerySnapshot>(
-          stream: snap.orderBy('createdAt', descending: true).snapshots(),
-          builder: (ctx, snapshot) {
-            final docs = snapshot.data?.docs ?? [];
-            if (docs.isEmpty)
-              return const Center(
-                  child: Text('No templates yet',
-                      style: TextStyle(color: AppTheme.darkTextSecondary)));
-            return ListView.builder(
-              padding: const EdgeInsets.fromLTRB(24, 12, 24, 24),
-              itemCount: docs.length,
-              itemBuilder: (ctx, i) {
-                final d = docs[i].data() as Map<String, dynamic>;
-                return Container(
-                  margin: const EdgeInsets.only(bottom: 8),
-                  padding: const EdgeInsets.all(14),
-                  decoration: BoxDecoration(
-                    color: AppTheme.darkCard,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: AppTheme.darkBorder),
-                  ),
-                  child: Row(children: [
-                    const Icon(Icons.description_rounded,
-                        color: Color(0xFF25D366), size: 20),
-                    const SizedBox(width: 12),
-                    Expanded(
-                        child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                          Text(d['name'] ?? '',
-                              style: const TextStyle(
-                                  color: AppTheme.darkText,
-                                  fontWeight: FontWeight.w600,
-                                  fontSize: 13)),
-                          if ((d['body'] ?? '').isNotEmpty)
-                            Text(d['body'],
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                    color: AppTheme.darkTextSecondary,
-                                    fontSize: 12)),
-                        ])),
-                    IconButton(
-                      icon: const Icon(Icons.delete_rounded,
-                          color: AppTheme.danger, size: 16),
-                      onPressed: () => docs[i].reference.delete(),
-                    ),
-                  ]),
+        child: ref.watch(whatsappTemplatesStreamProvider).when(
+              data: (list) {
+                if (list.isEmpty)
+                  return const Center(
+                      child: Text('No templates yet',
+                          style: TextStyle(color: AppTheme.darkTextSecondary)));
+                return ListView.builder(
+                  padding: const EdgeInsets.fromLTRB(24, 12, 24, 24),
+                  itemCount: list.length,
+                  itemBuilder: (ctx, i) {
+                    final d = list[i];
+                    return Container(
+                      margin: const EdgeInsets.only(bottom: 8),
+                      padding: const EdgeInsets.all(14),
+                      decoration: BoxDecoration(
+                        color: AppTheme.darkCard,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: AppTheme.darkBorder),
+                      ),
+                      child: Row(children: [
+                        const Icon(Icons.description_rounded,
+                            color: Color(0xFF25D366), size: 20),
+                        const SizedBox(width: 12),
+                        Expanded(
+                            child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                              Text(d.title,
+                                  style: const TextStyle(
+                                      color: AppTheme.darkText,
+                                      fontWeight: FontWeight.w600,
+                                      fontSize: 13)),
+                              if (d.content.isNotEmpty)
+                                Text(d.content,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(
+                                        color: AppTheme.darkTextSecondary,
+                                        fontSize: 12)),
+                            ])),
+                        IconButton(
+                          icon: const Icon(Icons.delete_rounded,
+                              color: AppTheme.danger, size: 16),
+                          onPressed: () => FirebaseFirestore.instance
+                              .collection('whatsapp_templates')
+                              .doc(d.id)
+                              .delete(),
+                        ),
+                      ]),
+                    );
+                  },
                 );
               },
-            );
-          },
-        ),
+              loading: () => const Center(child: CircularProgressIndicator()),
+              error: (e, _) => Center(child: Text('Error: $e')),
+            ),
       ),
     ]);
   }

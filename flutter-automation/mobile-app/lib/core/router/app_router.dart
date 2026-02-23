@@ -23,6 +23,11 @@ import '../../features/admin/presentation/admin_management_screen.dart';
 import '../../features/profile/presentation/profile_screen.dart';
 import '../../features/whatsapp/presentation/whatsapp_screen.dart';
 import '../../features/instagram/presentation/instagram_screen.dart';
+import '../../features/scraper/presentation/web_scraper_screen.dart';
+import '../../features/campaigns/presentation/whatsapp_campaigns_screen.dart';
+import '../../features/campaigns/presentation/instagram_campaigns_screen.dart';
+import '../../features/logs/presentation/whatsapp_logs_screen.dart';
+import '../../features/logs/presentation/instagram_logs_screen.dart';
 import '../../features/email/presentation/email_hub_screen.dart';
 import '../../shared/widgets/main_scaffold.dart';
 
@@ -40,9 +45,13 @@ const _adminRoutes = [
   AppRoutes.whatsappHub,
   AppRoutes.whatsappContacts,
   AppRoutes.whatsappTemplates,
+  AppRoutes.whatsappCampaigns,
+  AppRoutes.whatsappLogs,
   AppRoutes.instagramHub,
   AppRoutes.instagramContacts,
   AppRoutes.instagramTemplates,
+  AppRoutes.instagramCampaigns,
+  AppRoutes.instagramLogs,
   AppRoutes.analytics,
   AppRoutes.templateAnalytics,
   AppRoutes.abTesting,
@@ -51,6 +60,7 @@ const _adminRoutes = [
   AppRoutes.admins,
   AppRoutes.adminPanel,
   AppRoutes.profile,
+  AppRoutes.webScraper,
 ];
 
 final appRouterProvider = Provider<GoRouter>((ref) {
@@ -145,6 +155,14 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             path: AppRoutes.whatsappTemplates,
             builder: (ctx, state) => const WhatsAppTemplatesScreen(),
           ),
+          GoRoute(
+            path: AppRoutes.whatsappCampaigns,
+            builder: (ctx, state) => const WhatsAppCampaignsScreen(),
+          ),
+          GoRoute(
+            path: AppRoutes.whatsappLogs,
+            builder: (ctx, state) => const WhatsAppLogsScreen(),
+          ),
           // Instagram
           GoRoute(
             path: AppRoutes.instagramHub,
@@ -157,6 +175,14 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           GoRoute(
             path: AppRoutes.instagramTemplates,
             builder: (ctx, state) => const InstagramTemplatesScreen(),
+          ),
+          GoRoute(
+            path: AppRoutes.instagramCampaigns,
+            builder: (ctx, state) => const InstagramCampaignsScreen(),
+          ),
+          GoRoute(
+            path: AppRoutes.instagramLogs,
+            builder: (ctx, state) => const InstagramLogsScreen(),
           ),
           // Analytics
           GoRoute(
@@ -187,6 +213,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           GoRoute(
             path: AppRoutes.profile,
             builder: (ctx, state) => const ProfileScreen(),
+          ),
+          GoRoute(
+            path: AppRoutes.webScraper,
+            builder: (ctx, state) => const WebScraperScreen(),
           ),
         ],
       ),

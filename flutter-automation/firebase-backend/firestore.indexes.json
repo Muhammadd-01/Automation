@@ -41,6 +41,10 @@
             "queryScope": "COLLECTION",
             "fields": [
                 {
+                    "fieldPath": "contactEmail",
+                    "order": "ASCENDING"
+                },
+                {
                     "fieldPath": "sentAt",
                     "order": "DESCENDING"
                 }
@@ -51,7 +55,21 @@
             "queryScope": "COLLECTION",
             "fields": [
                 {
-                    "fieldPath": "contactEmail",
+                    "fieldPath": "status",
+                    "order": "ASCENDING"
+                },
+                {
+                    "fieldPath": "sentAt",
+                    "order": "ASCENDING"
+                }
+            ]
+        },
+        {
+            "collectionGroup": "email_logs",
+            "queryScope": "COLLECTION",
+            "fields": [
+                {
+                    "fieldPath": "status",
                     "order": "ASCENDING"
                 },
                 {

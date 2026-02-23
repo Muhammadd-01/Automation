@@ -2,7 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:file_picker/file_picker.dart';
+import 'package:excel/excel.dart' hide Border;
+import 'package:csv/csv.dart';
 import '../../../shared/providers/firebase_providers.dart';
+import '../../../shared/providers/app_models.dart';
 import '../../../core/theme/app_theme.dart';
 
 class InstagramContactsScreen extends ConsumerStatefulWidget {
@@ -16,19 +20,21 @@ class _IGContactsState extends ConsumerState<InstagramContactsScreen> {
   final _usernameCtrl = TextEditingController();
   final _nameCtrl = TextEditingController();
   final _catCtrl = TextEditingController(text: 'general');
-  final _db = FirebaseFirestore.instance;
 
   Future<void> _add() async {
     if (_usernameCtrl.text.isEmpty) return;
-    await _db.collection('instagram_contacts').add({
-      'username': _usernameCtrl.text.trim(),
-      'name': _nameCtrl.text.trim(),
-      'category': _catCtrl.text.trim(),
-      'status': 'active',
-      'followUpCount': 0,
-      'inRetryLoop': false,
-      'createdAt': Timestamp.now(),
-    });
+    await ref
+        .read(instagramContactsNotifierProvider.notifier)
+        .addContact(InstagramContact(
+          id: '',
+          username: _usernameCtrl.text.trim(),
+          name: _nameCtrl.text.trim().isEmpty ? null : _nameCtrl.text.trim(),
+          category: _catCtrl.text.trim(),
+          status: 'active',
+          followUpCount: 0,
+          inRetryLoop: false,
+          createdAt: DateTime.now(),
+        ));
     setState(() => _showForm = false);
     _usernameCtrl.clear();
     _nameCtrl.clear();
@@ -36,6 +42,99 @@ class _IGContactsState extends ConsumerState<InstagramContactsScreen> {
       ScaffoldMessenger.of(
         context,
       ).showSnackBar(const SnackBar(content: Text('✅ IG Contact added')));
+  }
+
+  Future<void> _importContacts() async {
+    final result = await FilePicker.platform.pickFiles(
+      type: FileType.custom,
+      allowedExtensions: ['csv', 'xlsx', 'xls'],
+      withData: true,
+    );
+    if (result == null || result.files.isEmpty) return;
+
+    final file = result.files.first;
+    final bytes = file.bytes;
+    if (bytes == null) return;
+
+    final contacts = <Map<String, String>>[];
+
+    try {
+      if (file.extension == 'csv') {
+        final content = String.fromCharCodes(bytes);
+        final rows = const CsvToListConverter().convert(content);
+        if (rows.isEmpty) return;
+
+        final header =
+            rows.first.map((e) => e.toString().toLowerCase().trim()).toList();
+        final userIdx =
+            header.indexWhere((h) => h == 'username' || h == 'handle');
+        final nameIdx = header.indexOf('name');
+        final catIdx = header.indexOf('category');
+
+        if (userIdx == -1)
+          throw 'CSV must have a "username" or "handle" column';
+
+        for (final row in rows.skip(1)) {
+          if (row.length <= userIdx) continue;
+          contacts.add({
+            'username': row[userIdx]?.toString() ?? '',
+            'name': nameIdx != -1 && row.length > nameIdx
+                ? row[nameIdx]?.toString() ?? ''
+                : '',
+            'category': catIdx != -1 && row.length > catIdx
+                ? row[catIdx]?.toString() ?? 'general'
+                : 'general',
+          });
+        }
+      } else {
+        final excel = Excel.decodeBytes(bytes);
+        for (final table in excel.tables.keys) {
+          final sheet = excel.tables[table]!;
+          if (sheet.rows.isEmpty) continue;
+
+          final header = sheet.rows.first
+              .map((e) => e?.value?.toString().toLowerCase().trim() ?? '')
+              .toList();
+          final userIdx =
+              header.indexWhere((h) => h == 'username' || h == 'handle');
+          final nameIdx = header.indexOf('name');
+          final catIdx = header.indexOf('category');
+
+          if (userIdx == -1) continue;
+
+          for (final row in sheet.rows.skip(1)) {
+            if (row.length <= userIdx) continue;
+            contacts.add({
+              'username': row[userIdx]?.value?.toString() ?? '',
+              'name': nameIdx != -1 && row.length > nameIdx
+                  ? row[nameIdx]?.value?.toString() ?? ''
+                  : '',
+              'category': catIdx != -1 && row.length > catIdx
+                  ? row[catIdx]?.value?.toString() ?? 'general'
+                  : 'general',
+            });
+          }
+        }
+      }
+
+      if (contacts.isEmpty) throw 'No valid contacts found';
+
+      final added = await ref
+          .read(instagramContactsNotifierProvider.notifier)
+          .bulkUploadContacts(contacts);
+
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+              content: Text('✅ Added $added / ${contacts.length} IG contacts')),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text('❌ $e')));
+      }
+    }
   }
 
   @override
@@ -50,33 +149,46 @@ class _IGContactsState extends ConsumerState<InstagramContactsScreen> {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Instagram Contacts',
+                        style: GoogleFonts.inter(
+                          fontSize: 22,
+                          fontWeight: FontWeight.bold,
+                          color: AppTheme.darkText,
+                        ),
+                      ),
+                      Text(
+                        'Manage contacts for Instagram DM automation',
+                        style: GoogleFonts.inter(
+                          fontSize: 13,
+                          color: AppTheme.darkTextSecondary,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 16),
+                Row(
                   children: [
-                    Text(
-                      'Instagram Contacts',
-                      style: GoogleFonts.inter(
-                        fontSize: 24,
-                        fontWeight: FontWeight.bold,
-                        color: AppTheme.darkText,
-                      ),
+                    OutlinedButton.icon(
+                      icon: const Icon(Icons.upload_file_rounded, size: 16),
+                      label: const Text('Import'),
+                      onPressed: _importContacts,
                     ),
-                    Text(
-                      'Manage contacts for Instagram DM automation',
-                      style: GoogleFonts.inter(
-                        fontSize: 13,
-                        color: AppTheme.darkTextSecondary,
+                    const SizedBox(width: 12),
+                    ElevatedButton.icon(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFFE1306C),
                       ),
+                      icon: const Icon(Icons.add_rounded, size: 16),
+                      label: const Text('Add Contact'),
+                      onPressed: () => setState(() => _showForm = !_showForm),
                     ),
                   ],
-                ),
-                ElevatedButton.icon(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFFE1306C),
-                  ),
-                  icon: const Icon(Icons.add_rounded, size: 16),
-                  label: const Text('Add Contact'),
-                  onPressed: () => setState(() => _showForm = !_showForm),
                 ),
               ],
             ),
@@ -221,10 +333,10 @@ class _IGContactsState extends ConsumerState<InstagramContactsScreen> {
                               color: AppTheme.danger,
                               size: 16,
                             ),
-                            onPressed: () => _db
-                                .collection('instagram_contacts')
-                                .doc(c.id)
-                                .delete(),
+                            onPressed: () => ref
+                                .read(
+                                    instagramContactsNotifierProvider.notifier)
+                                .deleteContact(c.id),
                           ),
                         ],
                       ),

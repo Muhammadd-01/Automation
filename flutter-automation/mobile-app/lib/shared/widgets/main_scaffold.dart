@@ -31,12 +31,13 @@ class _MainScaffoldState extends ConsumerState<MainScaffold> {
     _NavItem(AppRoutes.logs, Icons.list_alt_rounded, 'Logs', null),
     _NavItem(AppRoutes.emailHub, Icons.send_rounded, 'Email Hub', null),
     _NavItem(null, null, 'WHATSAPP', null), // Section header
-    _NavItem(
-      AppRoutes.whatsappContacts,
-      Icons.contact_phone_rounded,
-      'WA Contacts',
-      null,
-    ),
+    _NavItem(AppRoutes.whatsappContacts, Icons.contact_phone_rounded,
+        'WA Contacts', null),
+    _NavItem(AppRoutes.whatsappCampaigns, Icons.campaign_rounded,
+        'WA Campaigns', null),
+    _NavItem(AppRoutes.whatsappTemplates, Icons.description_rounded,
+        'WA Templates', null),
+    _NavItem(AppRoutes.whatsappLogs, Icons.list_alt_rounded, 'WA Logs', null),
     _NavItem(
       AppRoutes.whatsappHub,
       Icons.chat_rounded,
@@ -44,12 +45,13 @@ class _MainScaffoldState extends ConsumerState<MainScaffold> {
       null,
     ),
     _NavItem(null, null, 'INSTAGRAM', null), // Section header
-    _NavItem(
-      AppRoutes.instagramContacts,
-      Icons.contact_page_rounded,
-      'IG Contacts',
-      null,
-    ),
+    _NavItem(AppRoutes.instagramContacts, Icons.contact_page_rounded,
+        'IG Contacts', null),
+    _NavItem(AppRoutes.instagramCampaigns, Icons.campaign_rounded,
+        'IG Campaigns', null),
+    _NavItem(AppRoutes.instagramTemplates, Icons.description_rounded,
+        'IG Templates', null),
+    _NavItem(AppRoutes.instagramLogs, Icons.list_alt_rounded, 'IG Logs', null),
     _NavItem(
       AppRoutes.instagramHub,
       Icons.camera_alt_rounded,
@@ -65,6 +67,7 @@ class _MainScaffoldState extends ConsumerState<MainScaffold> {
       null,
     ),
     _NavItem(AppRoutes.abTesting, Icons.science_rounded, 'A/B Testing', null),
+    _NavItem(AppRoutes.webScraper, Icons.radar_rounded, 'Lead Hunter', null),
     _NavItem(null, null, 'SYSTEM', null), // Section header
     _NavItem(
       AppRoutes.automation,

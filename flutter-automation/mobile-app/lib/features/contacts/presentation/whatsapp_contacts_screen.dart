@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:file_picker/file_picker.dart';
+import 'package:excel/excel.dart' hide Border;
+import 'package:csv/csv.dart';
 import '../../../shared/providers/firebase_providers.dart';
+import '../../../shared/providers/app_models.dart';
 import '../../../core/theme/app_theme.dart';
 
 class WhatsAppContactsScreen extends ConsumerStatefulWidget {
@@ -16,19 +19,21 @@ class _WAContactsState extends ConsumerState<WhatsAppContactsScreen> {
   final _nameCtrl = TextEditingController();
   final _phoneCtrl = TextEditingController();
   final _catCtrl = TextEditingController(text: 'general');
-  final _db = FirebaseFirestore.instance;
 
   Future<void> _add() async {
     if (_phoneCtrl.text.isEmpty) return;
-    await _db.collection('whatsapp_contacts').add({
-      'name': _nameCtrl.text.trim().isEmpty ? 'There' : _nameCtrl.text.trim(),
-      'phone': _phoneCtrl.text.trim(),
-      'category': _catCtrl.text.trim(),
-      'status': 'active',
-      'followUpCount': 0,
-      'inRetryLoop': false,
-      'createdAt': Timestamp.now(),
-    });
+    await ref
+        .read(whatsappContactsNotifierProvider.notifier)
+        .addContact(WhatsAppContact(
+          id: '',
+          name: _nameCtrl.text.trim().isEmpty ? 'There' : _nameCtrl.text.trim(),
+          phone: _phoneCtrl.text.trim(),
+          category: _catCtrl.text.trim(),
+          status: 'active',
+          followUpCount: 0,
+          inRetryLoop: false,
+          createdAt: DateTime.now(),
+        ));
     setState(() => _showForm = false);
     _nameCtrl.clear();
     _phoneCtrl.clear();
@@ -36,6 +41,96 @@ class _WAContactsState extends ConsumerState<WhatsAppContactsScreen> {
       ScaffoldMessenger.of(
         context,
       ).showSnackBar(const SnackBar(content: Text('✅ WA Contact added')));
+  }
+
+  Future<void> _importContacts() async {
+    final result = await FilePicker.platform.pickFiles(
+      type: FileType.custom,
+      allowedExtensions: ['csv', 'xlsx', 'xls'],
+      withData: true,
+    );
+    if (result == null || result.files.isEmpty) return;
+
+    final file = result.files.first;
+    final bytes = file.bytes;
+    if (bytes == null) return;
+
+    final contacts = <Map<String, String>>[];
+
+    try {
+      if (file.extension == 'csv') {
+        final content = String.fromCharCodes(bytes);
+        final rows = const CsvToListConverter().convert(content);
+        if (rows.isEmpty) return;
+
+        final header =
+            rows.first.map((e) => e.toString().toLowerCase().trim()).toList();
+        final phoneIdx = header.indexOf('phone');
+        final nameIdx = header.indexOf('name');
+        final catIdx = header.indexOf('category');
+
+        if (phoneIdx == -1) throw 'CSV must have a "phone" column';
+
+        for (final row in rows.skip(1)) {
+          if (row.length <= phoneIdx) continue;
+          contacts.add({
+            'phone': row[phoneIdx]?.toString() ?? '',
+            'name': nameIdx != -1 && row.length > nameIdx
+                ? row[nameIdx]?.toString() ?? 'There'
+                : 'There',
+            'category': catIdx != -1 && row.length > catIdx
+                ? row[catIdx]?.toString() ?? 'general'
+                : 'general',
+          });
+        }
+      } else {
+        final excel = Excel.decodeBytes(bytes);
+        for (final table in excel.tables.keys) {
+          final sheet = excel.tables[table]!;
+          if (sheet.rows.isEmpty) continue;
+
+          final header = sheet.rows.first
+              .map((e) => e?.value?.toString().toLowerCase().trim() ?? '')
+              .toList();
+          final phoneIdx = header.indexOf('phone');
+          final nameIdx = header.indexOf('name');
+          final catIdx = header.indexOf('category');
+
+          if (phoneIdx == -1) continue;
+
+          for (final row in sheet.rows.skip(1)) {
+            if (row.length <= phoneIdx) continue;
+            contacts.add({
+              'phone': row[phoneIdx]?.value?.toString() ?? '',
+              'name': nameIdx != -1 && row.length > nameIdx
+                  ? row[nameIdx]?.value?.toString() ?? 'There'
+                  : 'There',
+              'category': catIdx != -1 && row.length > catIdx
+                  ? row[catIdx]?.value?.toString() ?? 'general'
+                  : 'general',
+            });
+          }
+        }
+      }
+
+      if (contacts.isEmpty) throw 'No valid contacts found';
+
+      final added = await ref
+          .read(whatsappContactsNotifierProvider.notifier)
+          .bulkUploadContacts(contacts);
+
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+              content: Text('✅ Added $added / ${contacts.length} WA contacts')),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text('❌ $e')));
+      }
+    }
   }
 
   @override
@@ -50,33 +145,46 @@ class _WAContactsState extends ConsumerState<WhatsAppContactsScreen> {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'WhatsApp Contacts',
+                        style: GoogleFonts.inter(
+                          fontSize: 22,
+                          fontWeight: FontWeight.bold,
+                          color: AppTheme.darkText,
+                        ),
+                      ),
+                      Text(
+                        'Manage contacts for WhatsApp automation',
+                        style: GoogleFonts.inter(
+                          fontSize: 13,
+                          color: AppTheme.darkTextSecondary,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 16),
+                Row(
                   children: [
-                    Text(
-                      'WhatsApp Contacts',
-                      style: GoogleFonts.inter(
-                        fontSize: 24,
-                        fontWeight: FontWeight.bold,
-                        color: AppTheme.darkText,
-                      ),
+                    OutlinedButton.icon(
+                      icon: const Icon(Icons.upload_file_rounded, size: 16),
+                      label: const Text('Import'),
+                      onPressed: _importContacts,
                     ),
-                    Text(
-                      'Manage contacts for WhatsApp automation',
-                      style: GoogleFonts.inter(
-                        fontSize: 13,
-                        color: AppTheme.darkTextSecondary,
+                    const SizedBox(width: 12),
+                    ElevatedButton.icon(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppTheme.secondary,
                       ),
+                      icon: const Icon(Icons.add_rounded, size: 16),
+                      label: const Text('Add Contact'),
+                      onPressed: () => setState(() => _showForm = !_showForm),
                     ),
                   ],
-                ),
-                ElevatedButton.icon(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppTheme.secondary,
-                  ),
-                  icon: const Icon(Icons.add_rounded, size: 16),
-                  label: const Text('Add Contact'),
-                  onPressed: () => setState(() => _showForm = !_showForm),
                 ),
               ],
             ),
@@ -216,10 +324,9 @@ class _WAContactsState extends ConsumerState<WhatsAppContactsScreen> {
                               color: AppTheme.danger,
                               size: 16,
                             ),
-                            onPressed: () => _db
-                                .collection('whatsapp_contacts')
-                                .doc(c.id)
-                                .delete(),
+                            onPressed: () => ref
+                                .read(whatsappContactsNotifierProvider.notifier)
+                                .deleteContact(c.id),
                           ),
                         ],
                       ),

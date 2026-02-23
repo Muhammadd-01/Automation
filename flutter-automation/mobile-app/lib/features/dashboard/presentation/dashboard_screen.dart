@@ -119,25 +119,53 @@ class _DashboardContent extends StatelessWidget {
   Widget _buildStatsGrid() {
     final stats = [
       _StatCard(
-        label: 'Total Contacts',
+        label: 'Email Contacts',
         value: '${data['totalContacts'] ?? 0}',
-        icon: Icons.people_rounded,
+        icon: Icons.email_rounded,
         color: AppTheme.primary,
-        subtitle: 'All platforms',
+        subtitle: 'Main outreach',
+      ),
+      _StatCard(
+        label: 'WhatsApp Contacts',
+        value: '${data['whatsappContacts'] ?? 0}',
+        icon: Icons.message_rounded,
+        color: AppTheme.secondary,
+        subtitle: 'Direct chat',
+      ),
+      _StatCard(
+        label: 'Instagram Contacts',
+        value: '${data['igContacts'] ?? 0}',
+        icon: Icons.photo_camera_rounded,
+        color: const Color(0xFFE1306C),
+        subtitle: 'Social outreach',
       ),
       _StatCard(
         label: 'Emails Sent',
         value: '${data['totalEmailsSent'] ?? 0}',
         icon: Icons.send_rounded,
-        color: AppTheme.secondary,
+        color: AppTheme.primary,
         subtitle: 'Total delivered',
       ),
       _StatCard(
-        label: 'Success Rate',
+        label: 'WhatsApp Sent',
+        value: '${data['totalWaSent'] ?? 0}',
+        icon: Icons.bolt_rounded,
+        color: AppTheme.secondary,
+        subtitle: 'Auto-messages',
+      ),
+      _StatCard(
+        label: 'Instagram Sent',
+        value: '${data['totalIgSent'] ?? 0}',
+        icon: Icons.star_rounded,
+        color: const Color(0xFFE1306C),
+        subtitle: 'DM requests',
+      ),
+      _StatCard(
+        label: 'System Success',
         value: '${data['successRate'] ?? 0}%',
         icon: Icons.trending_up_rounded,
         color: AppTheme.accent,
-        subtitle: 'Delivery rate',
+        subtitle: 'All channels',
       ),
       _StatCard(
         label: 'Active Campaigns',
@@ -145,20 +173,6 @@ class _DashboardContent extends StatelessWidget {
         icon: Icons.campaign_rounded,
         color: AppTheme.info,
         subtitle: 'Running now',
-      ),
-      _StatCard(
-        label: 'Sent Today',
-        value: '${data['sentToday'] ?? 0}',
-        icon: Icons.today_rounded,
-        color: AppTheme.warning,
-        subtitle: 'Today count',
-      ),
-      _StatCard(
-        label: 'Sent This Week',
-        value: '${data['sentWeek'] ?? 0}',
-        icon: Icons.date_range_rounded,
-        color: AppTheme.danger,
-        subtitle: 'Last 7 days',
       ),
     ];
 
@@ -220,8 +234,8 @@ class _DashboardContent extends StatelessWidget {
     final color = status == 'sent'
         ? AppTheme.secondary
         : status == 'failed'
-        ? AppTheme.danger
-        : AppTheme.accent;
+            ? AppTheme.danger
+            : AppTheme.accent;
 
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 6),
@@ -271,8 +285,8 @@ class _DashboardContent extends StatelessWidget {
   Widget _buildPlatformBreakdown() {
     final emailContacts = data['totalContacts'] != null
         ? (data['totalContacts'] as int) -
-              ((data['whatsappContacts'] ?? 0) as int) -
-              ((data['igContacts'] ?? 0) as int)
+            ((data['whatsappContacts'] ?? 0) as int) -
+            ((data['igContacts'] ?? 0) as int)
         : 0;
     final waContacts = (data['whatsappContacts'] ?? 0) as int;
     final igContacts = (data['igContacts'] ?? 0) as int;
@@ -411,7 +425,7 @@ class _StatCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: AppTheme.darkCard,
         borderRadius: BorderRadius.circular(16),
@@ -423,38 +437,40 @@ class _StatCard extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                label,
-                style: GoogleFonts.inter(
-                  fontSize: 12,
-                  color: AppTheme.darkTextSecondary,
+              Expanded(
+                child: Text(
+                  label,
+                  style: GoogleFonts.inter(
+                    fontSize: 11,
+                    color: AppTheme.darkTextSecondary,
+                  ),
+                  overflow: TextOverflow.ellipsis,
                 ),
               ),
-              Container(
-                padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                  color: color.withOpacity(0.1),
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Icon(icon, color: color, size: 18),
-              ),
+              const SizedBox(width: 8),
+              Icon(icon, color: color, size: 16),
             ],
           ),
           const Spacer(),
-          Text(
-            value,
-            style: GoogleFonts.inter(
-              fontSize: 28,
-              fontWeight: FontWeight.bold,
-              color: AppTheme.darkText,
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Text(
+              value,
+              style: GoogleFonts.inter(
+                fontSize: 24,
+                fontWeight: FontWeight.bold,
+                color: AppTheme.darkText,
+              ),
             ),
           ),
           Text(
             subtitle,
             style: GoogleFonts.inter(
-              fontSize: 11,
+              fontSize: 10,
               color: AppTheme.darkTextSecondary,
             ),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
           ),
         ],
       ),

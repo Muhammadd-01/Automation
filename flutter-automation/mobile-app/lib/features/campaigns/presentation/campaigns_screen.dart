@@ -134,6 +134,49 @@ class _CampaignsScreenState extends ConsumerState<CampaignsScreen> {
             ],
           ),
           const SizedBox(height: 12),
+          // Template Selection
+          ref.watch(templatesStreamProvider).when(
+                data: (templates) => Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Select from Email Templates',
+                      style: TextStyle(
+                        color: AppTheme.darkTextSecondary,
+                        fontSize: 12,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    SizedBox(
+                      height: 40,
+                      child: ListView(
+                        scrollDirection: Axis.horizontal,
+                        children: templates
+                            .map(
+                              (TemplateModel t) => Padding(
+                                padding: const EdgeInsets.only(right: 8),
+                                child: ActionChip(
+                                  label: Text(
+                                    t.title,
+                                    style: const TextStyle(fontSize: 11),
+                                  ),
+                                  backgroundColor: AppTheme.darkBg,
+                                  onPressed: () {
+                                    _contentCtrl.text = t.content;
+                                    // If we had a subject field in CampaignModel, we'd set it here too
+                                  },
+                                ),
+                              ),
+                            )
+                            .toList(),
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                  ],
+                ),
+                loading: () => const LinearProgressIndicator(),
+                error: (_, __) => const SizedBox(),
+              ),
           TextField(
             controller: _contentCtrl,
             style: const TextStyle(
@@ -300,26 +343,29 @@ class _BuildHeader extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Campaigns',
-                style: GoogleFonts.inter(
-                  fontSize: 24,
-                  fontWeight: FontWeight.bold,
-                  color: AppTheme.darkText,
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Campaigns',
+                  style: GoogleFonts.inter(
+                    fontSize: 22,
+                    fontWeight: FontWeight.bold,
+                    color: AppTheme.darkText,
+                  ),
                 ),
-              ),
-              Text(
-                'Email sequences & automation campaigns',
-                style: GoogleFonts.inter(
-                  fontSize: 13,
-                  color: AppTheme.darkTextSecondary,
+                Text(
+                  'Email sequences & automation campaigns',
+                  style: GoogleFonts.inter(
+                    fontSize: 13,
+                    color: AppTheme.darkTextSecondary,
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
+          const SizedBox(width: 16),
           ElevatedButton.icon(
             icon: const Icon(Icons.add_rounded, size: 16),
             label: const Text('New Campaign'),

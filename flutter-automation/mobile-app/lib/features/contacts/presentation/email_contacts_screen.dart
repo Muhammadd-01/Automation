@@ -2,12 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:intl/intl.dart';
+import 'package:excel/excel.dart' hide Border;
+import 'package:csv/csv.dart';
 import '../../../shared/providers/firebase_providers.dart';
 import '../../../shared/providers/app_models.dart';
 import '../../../core/theme/app_theme.dart';
-import '../../../core/constants/app_strings.dart';
-import 'dart:typed_data';
 
 class EmailContactsScreen extends ConsumerStatefulWidget {
   const EmailContactsScreen({super.key});
@@ -53,66 +52,103 @@ class _EmailContactsScreenState extends ConsumerState<EmailContactsScreen> {
     }).toList();
   }
 
-  Future<void> _uploadCSV() async {
+  Future<void> _importContacts() async {
     final result = await FilePicker.platform.pickFiles(
       type: FileType.custom,
-      allowedExtensions: ['csv'],
+      allowedExtensions: ['csv', 'xlsx', 'xls'],
       withData: true,
     );
     if (result == null || result.files.isEmpty) return;
 
-    final bytes = result.files.first.bytes;
+    final file = result.files.first;
+    final bytes = file.bytes;
     if (bytes == null) return;
 
-    final content = String.fromCharCodes(bytes);
-    final lines =
-        content.split('\n').where((l) => l.trim().isNotEmpty).toList();
-    if (lines.isEmpty) return;
-
-    // Extract header
-    final header =
-        lines.first.split(',').map((h) => h.trim().toLowerCase()).toList();
-    final emailIdx = header.indexOf('email');
-    final nameIdx = header.indexOf('name');
-    final catIdx = header.indexOf('category');
-    final bizIdx = header.indexOf('businessname');
-
-    if (emailIdx == -1) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('CSV must have an "email" column')),
-        );
-      }
-      return;
-    }
-
     final contacts = <Map<String, String>>[];
-    for (final line in lines.skip(1)) {
-      final cols = line.split(',');
-      contacts.add({
-        'email': cols.elementAtOrNull(emailIdx) ?? '',
-        'name': cols.elementAtOrNull(nameIdx) ?? 'There',
-        'category': cols.elementAtOrNull(catIdx) ?? 'general',
-        'businessName': cols.elementAtOrNull(bizIdx) ?? '',
-      });
-    }
 
     try {
+      if (file.extension == 'csv') {
+        final content = String.fromCharCodes(bytes);
+        final rows = const CsvToListConverter().convert(content);
+        if (rows.isEmpty) return;
+
+        final header =
+            rows.first.map((e) => e.toString().toLowerCase().trim()).toList();
+        final emailIdx = header.indexOf('email');
+        final nameIdx = header.indexOf('name');
+        final catIdx = header.indexOf('category');
+        final bizIdx = header.indexOf('businessname');
+
+        if (emailIdx == -1) throw 'CSV must have an "email" column';
+
+        for (final row in rows.skip(1)) {
+          if (row.length <= emailIdx) continue;
+          contacts.add({
+            'email': row[emailIdx]?.toString() ?? '',
+            'name': nameIdx != -1 && row.length > nameIdx
+                ? row[nameIdx]?.toString() ?? 'There'
+                : 'There',
+            'category': catIdx != -1 && row.length > catIdx
+                ? row[catIdx]?.toString() ?? 'general'
+                : 'general',
+            'businessName': bizIdx != -1 && row.length > bizIdx
+                ? row[bizIdx]?.toString() ?? ''
+                : '',
+          });
+        }
+      } else {
+        // Excel
+        final excel = Excel.decodeBytes(bytes);
+        for (final table in excel.tables.keys) {
+          final sheet = excel.tables[table]!;
+          if (sheet.rows.isEmpty) continue;
+
+          final header = sheet.rows.first
+              .map((e) => e?.value?.toString().toLowerCase().trim() ?? '')
+              .toList();
+          final emailIdx = header.indexOf('email');
+          final nameIdx = header.indexOf('name');
+          final catIdx = header.indexOf('category');
+          final bizIdx = header.indexOf('businessname');
+
+          if (emailIdx == -1) continue;
+
+          for (final row in sheet.rows.skip(1)) {
+            if (row.length <= emailIdx) continue;
+            contacts.add({
+              'email': row[emailIdx]?.value?.toString() ?? '',
+              'name': nameIdx != -1 && row.length > nameIdx
+                  ? row[nameIdx]?.value?.toString() ?? 'There'
+                  : 'There',
+              'category': catIdx != -1 && row.length > catIdx
+                  ? row[catIdx]?.value?.toString() ?? 'general'
+                  : 'general',
+              'businessName': bizIdx != -1 && row.length > bizIdx
+                  ? row[bizIdx]?.value?.toString() ?? ''
+                  : '',
+            });
+          }
+        }
+      }
+
+      if (contacts.isEmpty) {
+        throw 'No valid contacts found in file';
+      }
+
       final added = await ref
-          .read(contactsNotifierProvider.notifier)
+          .read(emailContactsNotifierProvider.notifier)
           .bulkUploadContacts(contacts);
+
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('✅ Added $added / ${contacts.length} contacts'),
-          ),
+              content: Text('✅ Added $added / ${contacts.length} contacts')),
         );
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text('Error: $e')));
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text('❌ $e')));
       }
     }
   }
@@ -120,7 +156,7 @@ class _EmailContactsScreenState extends ConsumerState<EmailContactsScreen> {
   Future<void> _addContact() async {
     if (_emailCtrl2.text.isEmpty || _categoryCtrl.text.isEmpty) return;
     try {
-      await ref.read(contactsNotifierProvider.notifier).addContact(
+      await ref.read(emailContactsNotifierProvider.notifier).addContact(
             name:
                 _nameCtrl.text.trim().isEmpty ? 'There' : _nameCtrl.text.trim(),
             email: _emailCtrl2.text.trim(),
@@ -203,8 +239,8 @@ class _EmailContactsScreenState extends ConsumerState<EmailContactsScreen> {
             children: [
               OutlinedButton.icon(
                 icon: const Icon(Icons.upload_file_rounded, size: 16),
-                label: const Text('Upload CSV'),
-                onPressed: _uploadCSV,
+                label: const Text('Import Contacts'),
+                onPressed: _importContacts,
               ),
               const SizedBox(width: 12),
               ElevatedButton.icon(
@@ -383,6 +419,7 @@ class _EmailContactsScreenState extends ConsumerState<EmailContactsScreen> {
             children: [
               Checkbox(
                 value: selected,
+                visualDensity: VisualDensity.compact,
                 onChanged: (v) => setState(() {
                   if (v!)
                     _selected.add(c.id);
@@ -391,22 +428,25 @@ class _EmailContactsScreenState extends ConsumerState<EmailContactsScreen> {
                 }),
                 activeColor: AppTheme.primary,
               ),
+              const SizedBox(width: 4),
               CircleAvatar(
-                radius: 18,
-                backgroundColor: AppTheme.primary.withOpacity(0.2),
+                radius: 16,
+                backgroundColor: AppTheme.primary.withOpacity(0.15),
                 child: Text(
-                  c.name[0].toUpperCase(),
+                  c.name.isNotEmpty ? c.name[0].toUpperCase() : '?',
                   style: const TextStyle(
                     color: AppTheme.primary,
                     fontWeight: FontWeight.bold,
+                    fontSize: 12,
                   ),
                 ),
               ),
               const SizedBox(width: 12),
               Expanded(
-                flex: 2,
+                flex: 3,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
                       c.name,
@@ -415,27 +455,41 @@ class _EmailContactsScreenState extends ConsumerState<EmailContactsScreen> {
                         fontWeight: FontWeight.w600,
                         color: AppTheme.darkText,
                       ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
                     Text(
                       c.email,
                       style: const TextStyle(
-                        fontSize: 12,
+                        fontSize: 11,
                         color: AppTheme.darkTextSecondary,
                       ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
                   ],
                 ),
               ),
-              Expanded(
-                child: Text(
-                  c.businessName ?? '—',
-                  style: const TextStyle(
-                    fontSize: 12,
-                    color: AppTheme.darkTextSecondary,
+              const SizedBox(width: 8),
+              if (MediaQuery.of(context).size.width > 600)
+                Expanded(
+                  flex: 2,
+                  child: Text(
+                    c.businessName ?? '—',
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: AppTheme.darkTextSecondary,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
                 ),
-              ),
-              Expanded(child: _Chip(c.category, AppTheme.primary)),
+              if (MediaQuery.of(context).size.width > 800)
+                Expanded(
+                  flex: 1,
+                  child: _Chip(c.category, AppTheme.primary),
+                ),
+              const SizedBox(width: 8),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
@@ -445,7 +499,7 @@ class _EmailContactsScreenState extends ConsumerState<EmailContactsScreen> {
                 child: Text(
                   c.status,
                   style: TextStyle(
-                    fontSize: 11,
+                    fontSize: 10,
                     color: c.statusColor,
                     fontWeight: FontWeight.w600,
                   ),
@@ -514,7 +568,7 @@ class _EmailContactsScreenState extends ConsumerState<EmailContactsScreen> {
   }
 
   Future<void> _handleAction(String action, ContactModel c) async {
-    final notifier = ref.read(contactsNotifierProvider.notifier);
+    final notifier = ref.read(emailContactsNotifierProvider.notifier);
     switch (action) {
       case 'pause':
         await notifier.updateStatus(c.id, 'paused');
@@ -545,7 +599,9 @@ class _EmailContactsScreenState extends ConsumerState<EmailContactsScreen> {
         .where((c) => ids.contains(c.id))
         .map((c) => c.email)
         .toList();
-    await ref.read(contactsNotifierProvider.notifier).bulkDelete(ids, contacts);
+    await ref
+        .read(emailContactsNotifierProvider.notifier)
+        .bulkDelete(ids, contacts);
     setState(() => _selected.clear());
   }
 }

@@ -193,6 +193,94 @@ class EmailLogModel {
   }
 }
 
+class WhatsAppLogModel {
+  final String id;
+  final String contactPhone;
+  final String? campaignId;
+  final String? campaignTitle;
+  final String status; // pending, sent, failed
+  final String? error;
+  final DateTime sentAt;
+
+  const WhatsAppLogModel({
+    required this.id,
+    required this.contactPhone,
+    this.campaignId,
+    this.campaignTitle,
+    required this.status,
+    this.error,
+    required this.sentAt,
+  });
+
+  factory WhatsAppLogModel.fromFirestore(DocumentSnapshot doc) {
+    final d = doc.data() as Map<String, dynamic>;
+    return WhatsAppLogModel(
+      id: doc.id,
+      contactPhone: d['contactPhone'] ?? d['phone'] ?? '',
+      campaignId: d['campaignId'],
+      campaignTitle: d['campaignTitle'],
+      status: d['status'] ?? 'pending',
+      error: d['error'],
+      sentAt: (d['sentAt'] as Timestamp?)?.toDate() ?? DateTime.now(),
+    );
+  }
+
+  Color get statusColor {
+    switch (status) {
+      case 'sent':
+        return const Color(0xFF25D366);
+      case 'failed':
+        return const Color(0xFFEF4444);
+      default:
+        return const Color(0xFFF59E0B);
+    }
+  }
+}
+
+class InstagramLogModel {
+  final String id;
+  final String contactUsername;
+  final String? campaignId;
+  final String? campaignTitle;
+  final String status; // pending, sent, failed
+  final String? error;
+  final DateTime sentAt;
+
+  const InstagramLogModel({
+    required this.id,
+    required this.contactUsername,
+    this.campaignId,
+    this.campaignTitle,
+    required this.status,
+    this.error,
+    required this.sentAt,
+  });
+
+  factory InstagramLogModel.fromFirestore(DocumentSnapshot doc) {
+    final d = doc.data() as Map<String, dynamic>;
+    return InstagramLogModel(
+      id: doc.id,
+      contactUsername: d['contactUsername'] ?? d['username'] ?? '',
+      campaignId: d['campaignId'],
+      campaignTitle: d['campaignTitle'],
+      status: d['status'] ?? 'pending',
+      error: d['error'],
+      sentAt: (d['sentAt'] as Timestamp?)?.toDate() ?? DateTime.now(),
+    );
+  }
+
+  Color get statusColor {
+    switch (status) {
+      case 'sent':
+        return const Color(0xFFE1306C);
+      case 'failed':
+        return const Color(0xFFEF4444);
+      default:
+        return const Color(0xFFF59E0B);
+    }
+  }
+}
+
 class EmailQueueItem {
   final String id;
   final String contactEmail;
@@ -377,6 +465,48 @@ class InstagramContact {
         'status': status,
         'followUpCount': followUpCount,
         'inRetryLoop': inRetryLoop,
+        'createdAt': Timestamp.fromDate(createdAt),
+      };
+}
+
+class TemplateModel {
+  final String id;
+  final String title;
+  final String content;
+  final String? subject;
+  final String category;
+  final bool active;
+  final DateTime createdAt;
+
+  const TemplateModel({
+    required this.id,
+    required this.title,
+    required this.content,
+    this.subject,
+    required this.category,
+    this.active = true,
+    required this.createdAt,
+  });
+
+  factory TemplateModel.fromFirestore(DocumentSnapshot doc) {
+    final d = doc.data() as Map<String, dynamic>;
+    return TemplateModel(
+      id: doc.id,
+      title: d['title'] ?? '',
+      content: d['content'] ?? '',
+      subject: d['subject'],
+      category: d['category'] ?? 'general',
+      active: d['active'] ?? true,
+      createdAt: (d['createdAt'] as Timestamp?)?.toDate() ?? DateTime.now(),
+    );
+  }
+
+  Map<String, dynamic> toFirestore() => {
+        'title': title,
+        'content': content,
+        'subject': subject,
+        'category': category,
+        'active': active,
         'createdAt': Timestamp.fromDate(createdAt),
       };
 }

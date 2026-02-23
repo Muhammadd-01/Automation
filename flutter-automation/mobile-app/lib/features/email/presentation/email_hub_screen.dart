@@ -257,6 +257,7 @@ class TemplateSeeder {
 <p style="font-size: 14px; color: #6b7280;">
 <strong>Nexovate Digital</strong> — Your Digital Growth Partner<br>
 🌐 <a href="https://nexovate-digital.vercel.app/" style="color: #3b82f6;">nexovate-digital.vercel.app</a><br>
+📺 YouTube: <a href="https://youtube.com/@NexovateDigital" style="color: #ff0000;">Nexovate Digital</a><br>
 📱 WhatsApp: <a href="https://wa.me/923128538773" style="color: #22c55e;">+92 312 8538773</a><br>
 📸 Instagram: <a href="https://instagram.com/affann_.12" style="color: #ec4899;">@affann_.12</a><br>
 💼 LinkedIn: <a href="https://linkedin.com/company/nexovate-digital" style="color: #0077b5;">Nexovate Digital</a><br>

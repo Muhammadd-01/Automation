@@ -24,14 +24,7 @@ final igLogsStreamProvider = StreamProvider<QuerySnapshot>((ref) {
       .snapshots();
 });
 
-final igTemplatesStreamProvider =
-    StreamProvider<List<Map<String, dynamic>>>((ref) {
-  return FirebaseFirestore.instance
-      .collection('instagram_templates')
-      .orderBy('createdAt', descending: true)
-      .snapshots()
-      .map((s) => s.docs.map((d) => {'id': d.id, ...d.data()}).toList());
-});
+final igTemplatesStreamProvider = instagramTemplatesStreamProvider;
 
 // ── Main Screen ────────────────────────────────────────────────────────────
 
@@ -240,14 +233,14 @@ class _IgBulkSendButtonState extends ConsumerState<_IgBulkSendButton> {
                           child: ListView(
                             scrollDirection: Axis.horizontal,
                             children: templates
-                                .map((t) => Padding(
+                                .map((TemplateModel t) => Padding(
                                       padding: const EdgeInsets.only(right: 8),
                                       child: ActionChip(
-                                        label: Text(t['title'] ?? 'N/A',
+                                        label: Text(t.title,
                                             style: TextStyle(fontSize: 11)),
                                         backgroundColor: AppTheme.darkBg,
                                         onPressed: () => setDlgState(
-                                            () => _msgCtrl.text = t['content']),
+                                            () => _msgCtrl.text = t.content),
                                       ),
                                     ))
                                 .toList(),
@@ -812,10 +805,9 @@ class _IgSingleSendDialogState extends ConsumerState<_IgSingleSendDialog> {
                 value: _templateCtrl.text.isEmpty ? null : _templateCtrl.text,
                 style: const TextStyle(color: AppTheme.darkText, fontSize: 13),
                 items: templates
-                    .map((t) => DropdownMenuItem(
-                          value: t['body'] as String,
-                          child: Text(t['name'] ?? 'Template',
-                              overflow: TextOverflow.ellipsis),
+                    .map((TemplateModel t) => DropdownMenuItem(
+                          value: t.content,
+                          child: Text(t.title, overflow: TextOverflow.ellipsis),
                         ))
                     .toList(),
                 onChanged: (v) => setState(() => _templateCtrl.text = v!),
@@ -934,61 +926,61 @@ class _IgTemplatesTabState extends ConsumerState<_IgTemplatesTab> {
           ]),
         ),
       Expanded(
-        child: StreamBuilder<QuerySnapshot>(
-          stream: FirebaseFirestore.instance
-              .collection('instagram_templates')
-              .orderBy('createdAt', descending: true)
-              .snapshots(),
-          builder: (ctx, snapshot) {
-            final docs = snapshot.data?.docs ?? [];
-            if (docs.isEmpty)
-              return const Center(
-                  child: Text('No IG templates yet',
-                      style: TextStyle(color: AppTheme.darkTextSecondary)));
-            return ListView.builder(
-              padding: const EdgeInsets.fromLTRB(24, 12, 24, 24),
-              itemCount: docs.length,
-              itemBuilder: (ctx, i) {
-                final d = docs[i].data() as Map<String, dynamic>;
-                return Container(
-                  margin: const EdgeInsets.only(bottom: 8),
-                  padding: const EdgeInsets.all(14),
-                  decoration: BoxDecoration(
-                    color: AppTheme.darkCard,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: AppTheme.darkBorder),
-                  ),
-                  child: Row(children: [
-                    const Icon(Icons.description_rounded,
-                        color: _igColor, size: 20),
-                    const SizedBox(width: 12),
-                    Expanded(
-                        child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                          Text(d['name'] ?? '',
-                              style: const TextStyle(
-                                  color: AppTheme.darkText,
-                                  fontWeight: FontWeight.w600,
-                                  fontSize: 13)),
-                          Text(d['body'] ?? '',
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                  color: AppTheme.darkTextSecondary,
-                                  fontSize: 12)),
-                        ])),
-                    IconButton(
-                      icon: const Icon(Icons.delete_rounded,
-                          color: AppTheme.danger, size: 16),
-                      onPressed: () => docs[i].reference.delete(),
-                    ),
-                  ]),
+        child: ref.watch(instagramTemplatesStreamProvider).when(
+              data: (list) {
+                if (list.isEmpty)
+                  return const Center(
+                      child: Text('No IG templates yet',
+                          style: TextStyle(color: AppTheme.darkTextSecondary)));
+                return ListView.builder(
+                  padding: const EdgeInsets.fromLTRB(24, 12, 24, 24),
+                  itemCount: list.length,
+                  itemBuilder: (ctx, i) {
+                    final d = list[i];
+                    return Container(
+                      margin: const EdgeInsets.only(bottom: 8),
+                      padding: const EdgeInsets.all(14),
+                      decoration: BoxDecoration(
+                        color: AppTheme.darkCard,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: AppTheme.darkBorder),
+                      ),
+                      child: Row(children: [
+                        const Icon(Icons.description_rounded,
+                            color: _igColor, size: 20),
+                        const SizedBox(width: 12),
+                        Expanded(
+                            child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                              Text(d.title,
+                                  style: const TextStyle(
+                                      color: AppTheme.darkText,
+                                      fontWeight: FontWeight.w600,
+                                      fontSize: 13)),
+                              Text(d.content,
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                      color: AppTheme.darkTextSecondary,
+                                      fontSize: 12)),
+                            ])),
+                        IconButton(
+                          icon: const Icon(Icons.delete_rounded,
+                              color: AppTheme.danger, size: 16),
+                          onPressed: () => FirebaseFirestore.instance
+                              .collection('instagram_templates')
+                              .doc(d.id)
+                              .delete(),
+                        ),
+                      ]),
+                    );
+                  },
                 );
               },
-            );
-          },
-        ),
+              loading: () => const Center(child: CircularProgressIndicator()),
+              error: (e, _) => Center(child: Text('Error: $e')),
+            ),
       ),
     ]);
   }
