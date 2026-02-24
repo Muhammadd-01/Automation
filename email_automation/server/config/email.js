@@ -15,6 +15,7 @@ const sendEmail = async (to, subject, html, attachments = [], senderAuth = null)
                 const response = await axios.post('https://api.brevo.com/v3/smtp/email', {
                     sender: { name: "Nexovate Digital", email: "nexovatedigital.co@gmail.com" },
                     to: [{ email: to }],
+                    replyTo: { email: "nexovatedigital.co@gmail.com", name: "Nexovate Digital" },
                     subject: subject,
                     htmlContent: html,
                 }, {
