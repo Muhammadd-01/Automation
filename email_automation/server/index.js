@@ -9,8 +9,10 @@ const { runReportScheduler } = require('./cron/reportScheduler');
 const { initializeInstagram } = require('./config/instagram');
 const { initializeWhatsApp } = require('./config/whatsapp');
 
-// Load env vars
+// Version: 1.0.2 (Debug Email)
 dotenv.config();
+console.log('🚀 Server Version: 1.0.2');
+console.log('🔍 Checking Environment: BREVO_API_KEY is', !!process.env.BREVO_API_KEY);
 
 // Initialize Database and Super Admin
 const initializeApp = async () => {

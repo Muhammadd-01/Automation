@@ -9,7 +9,8 @@ const sendEmail = async (to, subject, html, attachments = [], senderAuth = null)
 
         // --- BREVO API (Preferred for Hugging Face) ---
         if (process.env.BREVO_API_KEY) {
-            console.log(`🚀 Using Brevo API for: ${to}`);
+            const apiKey = process.env.BREVO_API_KEY.trim();
+            console.log(`🚀 Using Brevo API for: ${to} (Key Length: ${apiKey.length})`);
             try {
                 const response = await axios.post('https://api.brevo.com/v3/smtp/email', {
                     sender: { name: "Nexovate Digital", email: "nexovatedigital.co@gmail.com" },
@@ -18,7 +19,7 @@ const sendEmail = async (to, subject, html, attachments = [], senderAuth = null)
                     htmlContent: html,
                 }, {
                     headers: {
-                        'api-key': process.env.BREVO_API_KEY,
+                        'api-key': apiKey,
                         'Content-Type': 'application/json'
                     }
                 });
