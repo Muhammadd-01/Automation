@@ -113,7 +113,21 @@ class _EmailSendTabState extends ConsumerState<EmailSendTab> {
         _contentCtrl.clear();
         setState(() => _selectedTemplateId = null);
       } else {
-        throw Exception(jsonDecode(res.body)['error'] ?? res.body);
+        String errorMsg = 'Unknown error';
+        try {
+          final data = jsonDecode(res.body);
+          errorMsg = data['error'] ?? res.body;
+        } catch (_) {
+          // If body is HTML or not JSON
+          if (res.body.contains('<!DOCTYPE html>')) {
+            errorMsg =
+                'Server Error (HTML returned). Check your backend URL or Render status.';
+          } else {
+            errorMsg =
+                'Server returned status ${res.statusCode}: ${res.body.length > 100 ? res.body.substring(0, 100) + '...' : res.body}';
+          }
+        }
+        throw Exception(errorMsg);
       }
     } catch (e) {
       if (mounted) {
@@ -377,9 +391,14 @@ class _EmailSendTabState extends ConsumerState<EmailSendTab> {
                     backgroundColor: AppTheme.secondary,
                   ));
                 } catch (e) {
+                  String errorMsg = e.toString();
+                  if (errorMsg.contains('FormatException')) {
+                    errorMsg =
+                        'Server returned HTML instead of JSON. Check your API URL.';
+                  }
                   if (mounted) {
                     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                        content: Text('❌ $e'),
+                        content: Text('❌ $errorMsg'),
                         backgroundColor: AppTheme.danger));
                   }
                 } finally {

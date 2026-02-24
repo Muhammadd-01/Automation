@@ -172,15 +172,29 @@ out center;
 
       if (!success) {
         throw Exception(lastError ??
-            'All lead mirrors are currently busy. Please try again in a moment.');
+            'All lead mirrors are currently busy. Please try again in a moment. (Overpass API Error)');
       }
     } catch (e) {
+      debugPrint('Search Error: $e'); // Added for debugging
       if (mounted) {
-        final message = e.toString().contains('Timeout')
-            ? 'Search is taking too long. It seems this area is too crowded. Try a more specific location.'
-            : 'Search failed: $e';
+        String message = e.toString();
+        if (message.contains('Timeout')) {
+          message =
+              'Search is taking too long. This area might be too dense, or the Overpass servers are currently overloaded.';
+        } else if (message.contains('Mirror')) {
+          message =
+              'Network Error: Unable to reach any data mirrors. Please check your internet.';
+        } else {
+          message = 'Search failed: $message';
+        }
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(message)),
+          SnackBar(
+            content: Text(message),
+            backgroundColor: AppTheme.danger,
+            duration: const Duration(seconds: 5),
+            action: SnackBarAction(
+                label: 'Retry', onPressed: _huntLeads, textColor: Colors.white),
+          ),
         );
       }
     } finally {
@@ -296,11 +310,14 @@ out center;
               createdAt: DateTime.now(),
             ));
       } else if (platform == 'instagram') {
+        final username = lead['instagram'] != 'n/a'
+            ? lead['instagram']
+            : lead['name'].toString().toLowerCase().replaceAll(' ', '.');
         await ref
             .read(instagramContactsNotifierProvider.notifier)
             .addContact(InstagramContact(
               id: '',
-              username: lead['instagram'],
+              username: username,
               name: lead['name'],
               category: 'lead',
               createdAt: DateTime.now(),

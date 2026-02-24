@@ -5,6 +5,9 @@ const nodemailer = require("nodemailer");
 
 const db = admin.firestore();
 
+// Debug Health Check
+router.get("/health", (req, res) => res.json({ status: "email-router-loaded", timestamp: new Date().toISOString() }));
+
 // ── Auth middleware ────────────────────────────────────────────────────────
 async function requireAdmin(req, res, next) {
     try {
