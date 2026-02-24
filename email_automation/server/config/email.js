@@ -3,6 +3,10 @@ const axios = require('axios');
 
 const sendEmail = async (to, subject, html, attachments = [], senderAuth = null) => {
     try {
+        console.log('🔍 Checking Email Config...');
+        console.log('   BREVO_API_KEY exists:', !!process.env.BREVO_API_KEY);
+        console.log('   EMAIL_USER exists:', !!process.env.EMAIL_USER);
+
         // --- BREVO API (Preferred for Hugging Face) ---
         if (process.env.BREVO_API_KEY) {
             console.log(`🚀 Using Brevo API for: ${to}`);
