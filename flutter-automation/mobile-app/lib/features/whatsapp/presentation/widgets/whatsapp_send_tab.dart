@@ -8,7 +8,7 @@ import 'dart:convert';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/file_utils.dart';
 import '../../../../shared/widgets/hub_widgets.dart';
-import '../../providers/whatsapp_providers.dart';
+import '../../../../shared/providers/firebase_providers.dart';
 
 const _waColor = Color(0xFF25D366);
 
@@ -32,16 +32,6 @@ class _WhatsAppSendTabState extends ConsumerState<WhatsAppSendTab> {
 
   Future<String?> _token() async =>
       FirebaseAuth.instance.currentUser?.getIdToken();
-
-  Future<String> _backendUrl() async {
-    final doc = await FirebaseFirestore.instance
-        .collection('settings')
-        .doc('system')
-        .get();
-    return (doc.data()?['backendUrl'] ?? 'https://your-backend.onrender.com')
-        .toString()
-        .replaceAll(RegExp(r'/$'), '');
-  }
 
   Future<void> _addContact() async {
     if (_cPhoneCtrl.text.trim().isEmpty) {
@@ -78,12 +68,12 @@ class _WhatsAppSendTabState extends ConsumerState<WhatsAppSendTab> {
     setState(() => _sending = true);
     try {
       final token = await _token();
-      final baseUrl = await _backendUrl();
+      final baseUrl = ref.read(backendUrlProvider);
       // Find template name if template selected
       String? tName;
       if (_selectedTplId != null) {
         final tpls = ref.read(whatsappTemplatesStreamProvider).value;
-        tName = tpls?.firstWhere((t) => t['id'] == _selectedTplId)['title'];
+        tName = tpls?.firstWhere((t) => t.id == _selectedTplId).title;
       }
 
       final res = await http.post(
@@ -173,8 +163,8 @@ class _WhatsAppSendTabState extends ConsumerState<WhatsAppSendTab> {
                           const DropdownMenuItem(
                               value: null, child: Text('— Custom message —')),
                           ...tpls.map((t) => DropdownMenuItem(
-                                value: t['id'] as String,
-                                child: Text(t['title'] as String,
+                                value: t.id,
+                                child: Text(t.title,
                                     overflow: TextOverflow.ellipsis),
                               )),
                         ],
@@ -308,15 +298,14 @@ class _WhatsAppSendTabState extends ConsumerState<WhatsAppSendTab> {
                 setState(() => _sending = true);
                 try {
                   final token = await _token();
-                  final baseUrl = await _backendUrl();
+                  final baseUrl = ref.read(backendUrlProvider);
 
                   // Find template name if template selected
                   String? tTitle;
                   if (bulkTplId != null) {
                     final tpls =
                         ref.read(whatsappTemplatesStreamProvider).value;
-                    tTitle =
-                        tpls?.firstWhere((t) => t['id'] == bulkTplId)['title'];
+                    tTitle = tpls?.firstWhere((t) => t.id == bulkTplId).title;
                   }
 
                   final res = await http.post(
@@ -414,8 +403,8 @@ class _WhatsAppSendTabState extends ConsumerState<WhatsAppSendTab> {
                           const DropdownMenuItem(
                               value: null, child: Text('— No template —')),
                           ...list.map((t) => DropdownMenuItem(
-                                value: t['id'] as String,
-                                child: Text(t['title'] as String,
+                                value: t.id,
+                                child: Text(t.title,
                                     overflow: TextOverflow.ellipsis),
                               )),
                         ],
@@ -547,9 +536,7 @@ class _WhatsAppSendTabState extends ConsumerState<WhatsAppSendTab> {
                                 radius: 18,
                                 backgroundColor: _waColor.withOpacity(0.15),
                                 child: Text(
-                                    (c['name'] ?? '?')
-                                        .substring(0, 1)
-                                        .toUpperCase(),
+                                    (c.name).substring(0, 1).toUpperCase(),
                                     style: const TextStyle(
                                         color: _waColor,
                                         fontWeight: FontWeight.bold))),
@@ -559,24 +546,23 @@ class _WhatsAppSendTabState extends ConsumerState<WhatsAppSendTab> {
                                     crossAxisAlignment:
                                         CrossAxisAlignment.start,
                                     children: [
-                                  Text(c['name'] ?? '',
+                                  Text(c.name,
                                       style: GoogleFonts.inter(
                                           fontSize: 13,
                                           fontWeight: FontWeight.w600,
                                           color: AppTheme.darkText)),
-                                  Text(c['phone'] ?? '',
+                                  Text(c.phone,
                                       style: const TextStyle(
                                           fontSize: 12,
                                           color: AppTheme.darkTextSecondary)),
                                 ])),
-                            HubStatusBadge(
-                                c['category'] ?? 'general', _waColor),
+                            HubStatusBadge(c.category, _waColor),
                             IconButton(
                               icon: const Icon(Icons.delete_rounded,
                                   size: 16, color: AppTheme.danger),
                               onPressed: () => FirebaseFirestore.instance
                                   .collection('whatsapp_contacts')
-                                  .doc(c['id'])
+                                  .doc(c.id)
                                   .delete(),
                             ),
                           ]),

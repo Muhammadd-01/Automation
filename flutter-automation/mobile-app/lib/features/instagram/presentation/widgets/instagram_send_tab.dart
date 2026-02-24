@@ -8,7 +8,7 @@ import 'dart:convert';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/file_utils.dart';
 import '../../../../shared/widgets/hub_widgets.dart';
-import '../../providers/instagram_providers.dart';
+import '../../../../shared/providers/firebase_providers.dart';
 
 const _igColor = Color(0xFFE1306C);
 
@@ -31,16 +31,6 @@ class _InstagramSendTabState extends ConsumerState<InstagramSendTab> {
 
   Future<String?> _token() async =>
       FirebaseAuth.instance.currentUser?.getIdToken();
-
-  Future<String> _backendUrl() async {
-    final doc = await FirebaseFirestore.instance
-        .collection('settings')
-        .doc('system')
-        .get();
-    return (doc.data()?['backendUrl'] ?? 'https://your-backend.onrender.com')
-        .toString()
-        .replaceAll(RegExp(r'/$'), '');
-  }
 
   Future<void> _addContact() async {
     if (_cIgIdCtrl.text.trim().isEmpty) {
@@ -75,7 +65,7 @@ class _InstagramSendTabState extends ConsumerState<InstagramSendTab> {
     setState(() => _sending = true);
     try {
       final token = await _token();
-      final baseUrl = await _backendUrl();
+      final baseUrl = ref.read(backendUrlProvider);
       final res = await http.post(
         Uri.parse('$baseUrl/api/instagram/send-single'),
         headers: {
@@ -162,8 +152,8 @@ class _InstagramSendTabState extends ConsumerState<InstagramSendTab> {
                         const DropdownMenuItem(
                             value: null, child: Text('— Custom message —')),
                         ...tpls.map((t) => DropdownMenuItem(
-                            value: t['id'] as String,
-                            child: Text(t['title'] as String,
+                            value: t.id,
+                            child: Text(t.title,
                                 overflow: TextOverflow.ellipsis))),
                       ],
                       onChanged: (v) => setDlg(() => bulkTplId = v),
@@ -294,7 +284,7 @@ class _InstagramSendTabState extends ConsumerState<InstagramSendTab> {
                 setState(() => _sending = true);
                 try {
                   final token = await _token();
-                  final baseUrl = await _backendUrl();
+                  final baseUrl = ref.read(backendUrlProvider);
                   final res = await http.post(
                     Uri.parse('$baseUrl/api/instagram/send-bulk'),
                     headers: {
@@ -389,8 +379,8 @@ class _InstagramSendTabState extends ConsumerState<InstagramSendTab> {
                           const DropdownMenuItem(
                               value: null, child: Text('— No template —')),
                           ...list.map((t) => DropdownMenuItem(
-                              value: t['id'] as String,
-                              child: Text(t['title'] as String,
+                              value: t.id,
+                              child: Text(t.title,
                                   overflow: TextOverflow.ellipsis))),
                         ],
                         onChanged: (v) => setState(() => _selectedTplId = v),
@@ -513,7 +503,7 @@ class _InstagramSendTabState extends ConsumerState<InstagramSendTab> {
                                 radius: 18,
                                 backgroundColor: _igColor.withOpacity(0.15),
                                 child: Text(
-                                    (c['name'] ?? '?')
+                                    (c.name ?? c.username)
                                         .substring(0, 1)
                                         .toUpperCase(),
                                     style: const TextStyle(
@@ -525,24 +515,23 @@ class _InstagramSendTabState extends ConsumerState<InstagramSendTab> {
                                     crossAxisAlignment:
                                         CrossAxisAlignment.start,
                                     children: [
-                                  Text(c['name'] ?? '',
+                                  Text(c.name ?? c.username,
                                       style: GoogleFonts.inter(
                                           fontSize: 13,
                                           fontWeight: FontWeight.w600,
                                           color: AppTheme.darkText)),
-                                  Text('ID: ${c['instagramId'] ?? ''}',
+                                  Text('ID: ${c.username}',
                                       style: const TextStyle(
                                           fontSize: 12,
                                           color: AppTheme.darkTextSecondary)),
                                 ])),
-                            HubStatusBadge(
-                                c['category'] ?? 'general', _igColor),
+                            HubStatusBadge(c.category, _igColor),
                             IconButton(
                               icon: const Icon(Icons.delete_rounded,
                                   size: 16, color: AppTheme.danger),
                               onPressed: () => FirebaseFirestore.instance
                                   .collection('instagram_contacts')
-                                  .doc(c['id'])
+                                  .doc(c.id)
                                   .delete(),
                             ),
                           ]),

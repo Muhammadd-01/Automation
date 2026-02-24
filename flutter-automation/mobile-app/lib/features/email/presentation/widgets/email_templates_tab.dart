@@ -5,6 +5,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import '../../providers/email_providers.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../shared/widgets/hub_widgets.dart';
+import '../../../../shared/providers/app_models.dart';
 
 const _emailColor = Color(0xFF6366F1);
 
@@ -77,13 +78,13 @@ class _EmailTemplatesTabState extends ConsumerState<EmailTemplatesTab> {
     _category = 'software_development';
   }
 
-  void _startEdit(Map<String, dynamic> t) {
+  void _startEdit(TemplateModel t) {
     setState(() {
-      _editId = t['id'];
-      _titleCtrl.text = t['title'] ?? '';
-      _subjectCtrl.text = t['subject'] ?? '';
-      _contentCtrl.text = t['content'] ?? '';
-      _category = t['category'] ?? 'software_development';
+      _editId = t.id;
+      _titleCtrl.text = t.title;
+      _subjectCtrl.text = t.subject ?? '';
+      _contentCtrl.text = t.content;
+      _category = t.category;
       _showForm = true;
     });
   }
@@ -244,13 +245,12 @@ class _EmailTemplatesTabState extends ConsumerState<EmailTemplatesTab> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(t['title'] ?? 'Untitled',
+                              Text(t.title,
                                   style: GoogleFonts.inter(
                                       fontWeight: FontWeight.bold,
                                       color: AppTheme.darkText,
                                       fontSize: 14)),
-                              Text(
-                                  t['category']?.toString().toUpperCase() ?? '',
+                              Text(t.category.toUpperCase(),
                                   style: const TextStyle(
                                       fontSize: 10,
                                       color: _emailColor,
@@ -270,7 +270,7 @@ class _EmailTemplatesTabState extends ConsumerState<EmailTemplatesTab> {
                                   size: 18, color: AppTheme.danger),
                               onPressed: () => _db
                                   .collection('email_templates')
-                                  .doc(t['id'])
+                                  .doc(t.id)
                                   .delete(),
                             ),
                           ],

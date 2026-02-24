@@ -4,6 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:http/http.dart' as http;
+import '../../../../shared/providers/firebase_providers.dart';
 import 'dart:convert';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/file_utils.dart';
@@ -37,16 +38,6 @@ class _EmailSendTabState extends ConsumerState<EmailSendTab> {
 
   Future<String?> _getToken() async =>
       FirebaseAuth.instance.currentUser?.getIdToken();
-
-  Future<String> _getBackendUrl() async {
-    final doc = await FirebaseFirestore.instance
-        .collection('settings')
-        .doc('system')
-        .get();
-    return (doc.data()?['backendUrl'] ?? 'https://your-backend.onrender.com')
-        .toString()
-        .replaceAll(RegExp(r'/$'), '');
-  }
 
   Future<void> _addContact() async {
     if (_emailCtrl.text.trim().isEmpty) {
@@ -87,7 +78,7 @@ class _EmailSendTabState extends ConsumerState<EmailSendTab> {
     setState(() => _sending = true);
     try {
       final token = await _getToken();
-      final baseUrl = await _getBackendUrl();
+      final baseUrl = ref.read(backendUrlProvider);
       final res = await http.post(
         Uri.parse('$baseUrl/api/email/send-single'),
         headers: {
@@ -206,8 +197,8 @@ class _EmailSendTabState extends ConsumerState<EmailSendTab> {
                               color: AppTheme.darkText, fontSize: 13),
                           items: templates
                               .map((t) => DropdownMenuItem(
-                                    value: t['id'] as String,
-                                    child: Text(t['title'] as String,
+                                    value: t.id,
+                                    child: Text(t.title,
                                         overflow: TextOverflow.ellipsis),
                                   ))
                               .toList(),
@@ -363,7 +354,7 @@ class _EmailSendTabState extends ConsumerState<EmailSendTab> {
                 setState(() => _sending = true);
                 try {
                   final token = await _getToken();
-                  final baseUrl = await _getBackendUrl();
+                  final baseUrl = ref.read(backendUrlProvider);
                   final res = await http.post(
                     Uri.parse('$baseUrl/api/email/send-bulk'),
                     headers: {
@@ -471,8 +462,8 @@ class _EmailSendTabState extends ConsumerState<EmailSendTab> {
                           const DropdownMenuItem(
                               value: null, child: Text('— No template —')),
                           ...list.map((t) => DropdownMenuItem(
-                                value: t['id'] as String,
-                                child: Text(t['title'] as String,
+                                value: t.id,
+                                child: Text(t.title,
                                     overflow: TextOverflow.ellipsis),
                               )),
                         ],
@@ -621,7 +612,7 @@ class _EmailSendTabState extends ConsumerState<EmailSendTab> {
                         radius: 18,
                         backgroundColor: _emailColor.withOpacity(0.15),
                         child: Text(
-                          (c['name'] ?? '?').substring(0, 1).toUpperCase(),
+                          c.name.substring(0, 1).toUpperCase(),
                           style: const TextStyle(
                               color: _emailColor, fontWeight: FontWeight.bold),
                         ),
@@ -631,30 +622,30 @@ class _EmailSendTabState extends ConsumerState<EmailSendTab> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(c['name'] ?? '',
+                            Text(c.name,
                                 style: GoogleFonts.inter(
                                     fontSize: 13,
                                     fontWeight: FontWeight.w600,
                                     color: AppTheme.darkText)),
-                            Text(c['email'] ?? '',
+                            Text(c.email,
                                 style: const TextStyle(
                                     fontSize: 12,
                                     color: AppTheme.darkTextSecondary)),
-                            if ((c['businessName'] as String? ?? '').isNotEmpty)
-                              Text(c['businessName'],
+                            if ((c.businessName ?? '').isNotEmpty)
+                              Text(c.businessName!,
                                   style: const TextStyle(
                                       fontSize: 11,
                                       color: AppTheme.darkTextSecondary)),
                           ],
                         ),
                       ),
-                      HubStatusBadge(c['category'] ?? 'general', _emailColor),
+                      HubStatusBadge(c.category, _emailColor),
                       IconButton(
                         icon: const Icon(Icons.send_rounded,
                             size: 16, color: _emailColor),
                         tooltip: 'Quick Send',
                         onPressed: () {
-                          _toCtrl.text = c['email'] ?? '';
+                          _toCtrl.text = c.email;
                           // We might need to communicate back to Hub to change tab if needed
                         },
                       ),
@@ -663,7 +654,7 @@ class _EmailSendTabState extends ConsumerState<EmailSendTab> {
                             size: 16, color: AppTheme.danger),
                         onPressed: () => FirebaseFirestore.instance
                             .collection('contacts')
-                            .doc(c['id'])
+                            .doc(c.id)
                             .delete(),
                       ),
                     ],

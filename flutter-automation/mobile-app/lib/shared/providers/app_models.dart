@@ -357,6 +357,34 @@ class SystemSettings {
         backendUrl: d['backendUrl'] ?? 'http://localhost:3001',
       );
 
+  SystemSettings copyWith({
+    bool? stealthMode,
+    String? workStart,
+    String? workEnd,
+    int? dailyWhatsappLimit,
+    int? dailyInstagramLimit,
+    int? minDelaySeconds,
+    int? maxDelaySeconds,
+    bool? warmupEnabled,
+    bool? weeklyReportsEnabled,
+    String? recipientEmail,
+    String? backendUrl,
+  }) {
+    return SystemSettings(
+      stealthMode: stealthMode ?? this.stealthMode,
+      workStart: workStart ?? this.workStart,
+      workEnd: workEnd ?? this.workEnd,
+      dailyWhatsappLimit: dailyWhatsappLimit ?? this.dailyWhatsappLimit,
+      dailyInstagramLimit: dailyInstagramLimit ?? this.dailyInstagramLimit,
+      minDelaySeconds: minDelaySeconds ?? this.minDelaySeconds,
+      maxDelaySeconds: maxDelaySeconds ?? this.maxDelaySeconds,
+      warmupEnabled: warmupEnabled ?? this.warmupEnabled,
+      weeklyReportsEnabled: weeklyReportsEnabled ?? this.weeklyReportsEnabled,
+      recipientEmail: recipientEmail ?? this.recipientEmail,
+      backendUrl: backendUrl ?? this.backendUrl,
+    );
+  }
+
   Map<String, dynamic> toFirestore() => {
         'stealthMode': stealthMode,
         'workHours': {'start': workStart, 'end': workEnd},

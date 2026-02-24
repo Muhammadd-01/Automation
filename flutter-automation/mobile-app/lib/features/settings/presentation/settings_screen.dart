@@ -127,20 +127,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   ),
                   Switch(
                     value: _settings.stealthMode,
-                    onChanged: (v) => _update(
-                      SystemSettings(
-                        stealthMode: v,
-                        workStart: _settings.workStart,
-                        workEnd: _settings.workEnd,
-                        dailyWhatsappLimit: _settings.dailyWhatsappLimit,
-                        dailyInstagramLimit: _settings.dailyInstagramLimit,
-                        minDelaySeconds: _settings.minDelaySeconds,
-                        maxDelaySeconds: _settings.maxDelaySeconds,
-                        warmupEnabled: _settings.warmupEnabled,
-                        weeklyReportsEnabled: _settings.weeklyReportsEnabled,
-                        recipientEmail: _settings.recipientEmail,
-                      ),
-                    ),
+                    onChanged: (v) =>
+                        _update(_settings.copyWith(stealthMode: v)),
                   ),
                 ],
               ),
@@ -170,34 +158,19 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                           value: _settings.workStart,
                           dropdownColor: AppTheme.darkCard,
                           style: const TextStyle(color: AppTheme.darkText),
-                          items:
-                              List.generate(
-                                    24,
-                                    (h) => '${h.toString().padLeft(2, '0')}:00',
-                                  )
-                                  .map(
-                                    (t) => DropdownMenuItem(
-                                      value: t,
-                                      child: Text(t),
-                                    ),
-                                  )
-                                  .toList(),
-                          onChanged: (v) => _update(
-                            SystemSettings(
-                              stealthMode: _settings.stealthMode,
-                              workStart: v!,
-                              workEnd: _settings.workEnd,
-                              dailyWhatsappLimit: _settings.dailyWhatsappLimit,
-                              dailyInstagramLimit:
-                                  _settings.dailyInstagramLimit,
-                              minDelaySeconds: _settings.minDelaySeconds,
-                              maxDelaySeconds: _settings.maxDelaySeconds,
-                              warmupEnabled: _settings.warmupEnabled,
-                              weeklyReportsEnabled:
-                                  _settings.weeklyReportsEnabled,
-                              recipientEmail: _settings.recipientEmail,
-                            ),
-                          ),
+                          items: List.generate(
+                            24,
+                            (h) => '${h.toString().padLeft(2, '0')}:00',
+                          )
+                              .map(
+                                (t) => DropdownMenuItem(
+                                  value: t,
+                                  child: Text(t),
+                                ),
+                              )
+                              .toList(),
+                          onChanged: (v) =>
+                              _update(_settings.copyWith(workStart: v!)),
                         ),
                       ],
                     ),
@@ -219,34 +192,19 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                           value: _settings.workEnd,
                           dropdownColor: AppTheme.darkCard,
                           style: const TextStyle(color: AppTheme.darkText),
-                          items:
-                              List.generate(
-                                    24,
-                                    (h) => '${h.toString().padLeft(2, '0')}:00',
-                                  )
-                                  .map(
-                                    (t) => DropdownMenuItem(
-                                      value: t,
-                                      child: Text(t),
-                                    ),
-                                  )
-                                  .toList(),
-                          onChanged: (v) => _update(
-                            SystemSettings(
-                              stealthMode: _settings.stealthMode,
-                              workStart: _settings.workStart,
-                              workEnd: v!,
-                              dailyWhatsappLimit: _settings.dailyWhatsappLimit,
-                              dailyInstagramLimit:
-                                  _settings.dailyInstagramLimit,
-                              minDelaySeconds: _settings.minDelaySeconds,
-                              maxDelaySeconds: _settings.maxDelaySeconds,
-                              warmupEnabled: _settings.warmupEnabled,
-                              weeklyReportsEnabled:
-                                  _settings.weeklyReportsEnabled,
-                              recipientEmail: _settings.recipientEmail,
-                            ),
-                          ),
+                          items: List.generate(
+                            24,
+                            (h) => '${h.toString().padLeft(2, '0')}:00',
+                          )
+                              .map(
+                                (t) => DropdownMenuItem(
+                                  value: t,
+                                  child: Text(t),
+                                ),
+                              )
+                              .toList(),
+                          onChanged: (v) =>
+                              _update(_settings.copyWith(workEnd: v!)),
                         ),
                       ],
                     ),
@@ -270,19 +228,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     max: 100,
                     divisions: 19,
                     onChanged: (v) => _update(
-                      SystemSettings(
-                        stealthMode: _settings.stealthMode,
-                        workStart: _settings.workStart,
-                        workEnd: _settings.workEnd,
-                        dailyWhatsappLimit: v.toInt(),
-                        dailyInstagramLimit: _settings.dailyInstagramLimit,
-                        minDelaySeconds: _settings.minDelaySeconds,
-                        maxDelaySeconds: _settings.maxDelaySeconds,
-                        warmupEnabled: _settings.warmupEnabled,
-                        weeklyReportsEnabled: _settings.weeklyReportsEnabled,
-                        recipientEmail: _settings.recipientEmail,
-                      ),
-                    ),
+                        _settings.copyWith(dailyWhatsappLimit: v.toInt())),
                   ),
                   _SliderRow(
                     label: 'Instagram Daily Limit',
@@ -291,19 +237,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     max: 50,
                     divisions: 9,
                     onChanged: (v) => _update(
-                      SystemSettings(
-                        stealthMode: _settings.stealthMode,
-                        workStart: _settings.workStart,
-                        workEnd: _settings.workEnd,
-                        dailyWhatsappLimit: _settings.dailyWhatsappLimit,
-                        dailyInstagramLimit: v.toInt(),
-                        minDelaySeconds: _settings.minDelaySeconds,
-                        maxDelaySeconds: _settings.maxDelaySeconds,
-                        warmupEnabled: _settings.warmupEnabled,
-                        weeklyReportsEnabled: _settings.weeklyReportsEnabled,
-                        recipientEmail: _settings.recipientEmail,
-                      ),
-                    ),
+                        _settings.copyWith(dailyInstagramLimit: v.toInt())),
                   ),
                 ],
               ),
@@ -323,20 +257,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     min: 30,
                     max: 600,
                     divisions: 19,
-                    onChanged: (v) => _update(
-                      SystemSettings(
-                        stealthMode: _settings.stealthMode,
-                        workStart: _settings.workStart,
-                        workEnd: _settings.workEnd,
-                        dailyWhatsappLimit: _settings.dailyWhatsappLimit,
-                        dailyInstagramLimit: _settings.dailyInstagramLimit,
-                        minDelaySeconds: v.toInt(),
-                        maxDelaySeconds: _settings.maxDelaySeconds,
-                        warmupEnabled: _settings.warmupEnabled,
-                        weeklyReportsEnabled: _settings.weeklyReportsEnabled,
-                        recipientEmail: _settings.recipientEmail,
-                      ),
-                    ),
+                    onChanged: (v) =>
+                        _update(_settings.copyWith(minDelaySeconds: v.toInt())),
                   ),
                   _SliderRow(
                     label: 'Max Delay (seconds)',
@@ -344,20 +266,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     min: 60,
                     max: 3600,
                     divisions: 20,
-                    onChanged: (v) => _update(
-                      SystemSettings(
-                        stealthMode: _settings.stealthMode,
-                        workStart: _settings.workStart,
-                        workEnd: _settings.workEnd,
-                        dailyWhatsappLimit: _settings.dailyWhatsappLimit,
-                        dailyInstagramLimit: _settings.dailyInstagramLimit,
-                        minDelaySeconds: _settings.minDelaySeconds,
-                        maxDelaySeconds: v.toInt(),
-                        warmupEnabled: _settings.warmupEnabled,
-                        weeklyReportsEnabled: _settings.weeklyReportsEnabled,
-                        recipientEmail: _settings.recipientEmail,
-                      ),
-                    ),
+                    onChanged: (v) =>
+                        _update(_settings.copyWith(maxDelaySeconds: v.toInt())),
                   ),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -371,21 +281,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       ),
                       Switch(
                         value: _settings.warmupEnabled,
-                        onChanged: (v) => _update(
-                          SystemSettings(
-                            stealthMode: _settings.stealthMode,
-                            workStart: _settings.workStart,
-                            workEnd: _settings.workEnd,
-                            dailyWhatsappLimit: _settings.dailyWhatsappLimit,
-                            dailyInstagramLimit: _settings.dailyInstagramLimit,
-                            minDelaySeconds: _settings.minDelaySeconds,
-                            maxDelaySeconds: _settings.maxDelaySeconds,
-                            warmupEnabled: v,
-                            weeklyReportsEnabled:
-                                _settings.weeklyReportsEnabled,
-                            recipientEmail: _settings.recipientEmail,
-                          ),
-                        ),
+                        onChanged: (v) =>
+                            _update(_settings.copyWith(warmupEnabled: v)),
                       ),
                     ],
                   ),
@@ -414,19 +311,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       Switch(
                         value: _settings.weeklyReportsEnabled,
                         onChanged: (v) => _update(
-                          SystemSettings(
-                            stealthMode: _settings.stealthMode,
-                            workStart: _settings.workStart,
-                            workEnd: _settings.workEnd,
-                            dailyWhatsappLimit: _settings.dailyWhatsappLimit,
-                            dailyInstagramLimit: _settings.dailyInstagramLimit,
-                            minDelaySeconds: _settings.minDelaySeconds,
-                            maxDelaySeconds: _settings.maxDelaySeconds,
-                            warmupEnabled: _settings.warmupEnabled,
-                            weeklyReportsEnabled: v,
-                            recipientEmail: _settings.recipientEmail,
-                          ),
-                        ),
+                            _settings.copyWith(weeklyReportsEnabled: v)),
                       ),
                     ],
                   ),
@@ -436,23 +321,37 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       text: _settings.recipientEmail,
                     ),
                     style: const TextStyle(color: AppTheme.darkText),
-                    onChanged: (v) => _update(
-                      SystemSettings(
-                        stealthMode: _settings.stealthMode,
-                        workStart: _settings.workStart,
-                        workEnd: _settings.workEnd,
-                        dailyWhatsappLimit: _settings.dailyWhatsappLimit,
-                        dailyInstagramLimit: _settings.dailyInstagramLimit,
-                        minDelaySeconds: _settings.minDelaySeconds,
-                        maxDelaySeconds: _settings.maxDelaySeconds,
-                        warmupEnabled: _settings.warmupEnabled,
-                        weeklyReportsEnabled: _settings.weeklyReportsEnabled,
-                        recipientEmail: v,
-                      ),
-                    ),
+                    onChanged: (v) =>
+                        _update(_settings.copyWith(recipientEmail: v)),
                     decoration: const InputDecoration(
                       labelText: 'Report Recipient Email',
                       prefixIcon: Icon(Icons.email_outlined),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 16),
+
+            // Backend Config
+            _Section(
+              title: 'Backend Configuration',
+              icon: Icons.lan_rounded,
+              color: AppTheme.secondary,
+              child: Column(
+                children: [
+                  TextField(
+                    controller: TextEditingController(
+                      text: _settings.backendUrl,
+                    ),
+                    style: const TextStyle(color: AppTheme.darkText),
+                    onChanged: (v) =>
+                        _update(_settings.copyWith(backendUrl: v)),
+                    decoration: const InputDecoration(
+                      labelText: 'Backend URL (e.g. https://...koyeb.app)',
+                      prefixIcon: Icon(Icons.link_rounded),
+                      helperText: 'Do not include /api at the end',
+                      helperStyle: TextStyle(color: AppTheme.darkTextSecondary),
                     ),
                   ),
                 ],

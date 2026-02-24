@@ -472,7 +472,19 @@ final settingsProvider = FutureProvider<SystemSettings>((ref) async {
 
 final backendUrlProvider = Provider<String>((ref) {
   final settings = ref.watch(settingsProvider).value;
-  return settings?.backendUrl ?? 'http://localhost:3001';
+  String url = (settings?.backendUrl ?? 'http://localhost:3001').trim();
+
+  // Remove trailing slashes
+  while (url.endsWith('/')) {
+    url = url.substring(0, url.length - 1);
+  }
+
+  // Remove redundant /api if the user added it to the setting
+  if (url.endsWith('/api')) {
+    url = url.substring(0, url.length - 4);
+  }
+
+  return url;
 });
 
 // ===== WHATSAPP CONTACTS =====
