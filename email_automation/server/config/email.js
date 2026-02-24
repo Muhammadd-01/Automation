@@ -1,31 +1,31 @@
 const nodemailer = require('nodemailer');
-const axios = require('axios'); // Used for Resend API fallback if we don't want to add SDK
+const axios = require('axios');
 
 const sendEmail = async (to, subject, html, attachments = [], senderAuth = null) => {
     try {
-        // --- RESEND API (Preferred for Hugging Face) ---
-        if (process.env.RESEND_API_KEY) {
-            console.log(`🚀 Using Resend API for: ${to}`);
+        // --- BREVO API (Preferred for Hugging Face) ---
+        if (process.env.BREVO_API_KEY) {
+            console.log(`🚀 Using Brevo API for: ${to}`);
             try {
-                const response = await axios.post('https://api.resend.com/emails', {
-                    from: 'Nexovate <onboarding@resend.dev>', // You can change this after verifying domain
-                    to: [to],
+                const response = await axios.post('https://api.brevo.com/v3/smtp/email', {
+                    sender: { name: "Nexovate Digital", email: "nexovatedigital.co@gmail.com" },
+                    to: [{ email: to }],
                     subject: subject,
-                    html: html,
+                    htmlContent: html,
                 }, {
                     headers: {
-                        'Authorization': `Bearer ${process.env.RESEND_API_KEY}`,
+                        'api-key': process.env.BREVO_API_KEY,
                         'Content-Type': 'application/json'
                     }
                 });
 
-                if (response.status === 200 || response.status === 201) {
-                    console.log(`Email sent via Resend: ${response.data.id}`);
+                if (response.status === 201 || response.status === 200) {
+                    console.log(`Email sent via Brevo: ${response.data.messageId}`);
                     return true;
                 }
-            } catch (resendError) {
-                console.error(`Resend API Error: ${resendError.response?.data?.message || resendError.message}`);
-                // Fallthrough to SMTP if Resend fails
+            } catch (brevoError) {
+                console.error(`Brevo API Error: ${brevoError.response?.data?.message || brevoError.message}`);
+                // Fallthrough to SMTP if Brevo fails
             }
         }
 
