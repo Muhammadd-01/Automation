@@ -27,6 +27,9 @@ const adminRoutes = require("./routes/admin");
 const whatsappRoutes = require("./routes/whatsapp");
 const instagramRoutes = require("./routes/instagram");
 const emailRoutes = require("./routes/email");
+const automationRoutes = require("./routes/automation");
+const { initializeWhatsApp } = require("./config/whatsapp");
+const { initializeInstagram } = require("./config/instagram");
 
 app.use("/api/analytics", analyticsRoutes);
 app.use("/api/contacts", contactsRoutes);
@@ -37,6 +40,7 @@ app.use("/api/admin", adminRoutes);
 app.use("/api/whatsapp", whatsappRoutes);
 app.use("/api/instagram", instagramRoutes);
 app.use("/api/email", emailRoutes);
+app.use("/api/automation", automationRoutes);
 
 // ── Health check ───────────────────────────────────────────────────────────
 app.get("/", (req, res) => {
@@ -171,4 +175,8 @@ app.listen(PORT, async () => {
 
     // Auto-create first superadmin if admins collection is empty
     await bootstrapSuperAdmin();
+
+    // Initialize Automation Engines
+    initializeWhatsApp();
+    initializeInstagram();
 });

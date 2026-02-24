@@ -31,16 +31,32 @@ class AuthNotifier extends StateNotifier<AuthState> {
   }
 
   void _init() {
+    // 1. Listen for auth changes
     FirebaseAuth.instance.authStateChanges().listen((firebaseUser) async {
       if (firebaseUser == null) {
-        state = const AuthState();
+        state = state.copyWith(isLoading: false, user: null);
       } else {
         try {
-          final user = await _repo.getCurrentUser();
-          state = AuthState(user: user);
+          // Resolve current profile with timeout
+          final user = await _repo.getCurrentUser().timeout(
+                const Duration(seconds: 7),
+                onTimeout: () => null,
+              );
+          state = AuthState(user: user, isLoading: false);
         } catch (_) {
-          state = const AuthState();
+          state = state.copyWith(isLoading: false, user: null);
         }
+      }
+    });
+
+    // 2. Proactive check for already logged-in user to avoid stream delays on some platforms
+    _repo.getCurrentUser().then((user) {
+      if (state.isLoading) {
+        state = AuthState(user: user, isLoading: false);
+      }
+    }).catchError((_) {
+      if (state.isLoading) {
+        state = state.copyWith(isLoading: false);
       }
     });
   }

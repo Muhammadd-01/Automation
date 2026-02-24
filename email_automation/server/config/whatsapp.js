@@ -41,7 +41,10 @@ const initializeWhatsApp = () => {
             }
         });
 
+        let lastQr = null;
+
         client.on('qr', (qr) => {
+            lastQr = qr;
             if (!qrCodeDisplayed) {
                 console.log('\n📲 SCAN THIS QR CODE WITH YOUR WHATSAPP:\n');
                 qrcode.generate(qr, { small: true });
@@ -52,20 +55,19 @@ const initializeWhatsApp = () => {
 
         client.on('authenticated', () => {
             console.log('🔐 WhatsApp authentication successful!');
-        });
-
-        client.on('auth_failure', (msg) => {
-            console.error('❌ WhatsApp authentication failed:', msg);
-            isReady = false;
-            resolve(false);
+            lastQr = null;
         });
 
         client.on('ready', () => {
             console.log('✅ WhatsApp Web client is ready!');
             isReady = true;
             qrCodeDisplayed = false;
+            lastQr = null;
             resolve(true);
         });
+
+        // Add a getter for the QR code
+        client.getLatestQR = () => lastQr;
 
         // 📩 LISTENER: AI Auto-Responder for Incoming Messages
         client.on('message', async (msg) => {
@@ -268,5 +270,6 @@ module.exports = {
     validatePhoneNumber,
     formatPhoneNumber,
     getWhatsAppStatus,
-    disconnectWhatsApp
+    disconnectWhatsApp,
+    getClient: () => client
 };

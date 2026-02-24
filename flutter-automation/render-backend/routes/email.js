@@ -121,37 +121,48 @@ router.post("/send-bulk", requireAdmin, async (req, res) => {
             emailBody = htmlBody || tmpl.content;
         }
 
-        // Fetch contacts
-        let query = db.collection("contacts").where("status", "==", "active");
-        if (category && category !== "all") {
-            query = query.where("category", "==", category);
-        }
-        const contacts = await query.get();
+        let contactList = [];
+        const { recipients } = req.body;
 
-        if (contacts.empty) {
-            return res.json({ sent: 0, failed: 0, message: "No active contacts found" });
+        if (recipients && Array.isArray(recipients) && recipients.length > 0) {
+            // Use direct recipients list (from file upload or manual input)
+            contactList = recipients.map(r => ({
+                id: null, // no firestore id
+                ...r
+            }));
+        } else {
+            // Fetch contacts from Firestore
+            let query = db.collection("contacts").where("status", "==", "active");
+            if (category && category !== "all") {
+                query = query.where("category", "==", category);
+            }
+            const snap = await query.get();
+            contactList = snap.docs.map(d => ({ id: d.id, ...d.data(), ref: d.ref }));
+        }
+
+        if (contactList.length === 0) {
+            return res.json({ sent: 0, failed: 0, message: "No recipients found" });
         }
 
         const transporter = await getTransporter();
         let sent = 0, failed = 0;
         const errors = [];
 
-        for (const contactDoc of contacts.docs) {
-            const c = contactDoc.data();
-            const to = c.email;
+        for (const contact of contactList) {
+            const to = contact.email;
             if (!to) { failed++; continue; }
 
             try {
                 // Personalise
                 const personalBody = emailBody
-                    .replace(/\{name\}/g, c.name || "there")
+                    .replace(/\{name\}/g, contact.name || "there")
                     .replace(/\{email\}/g, to)
-                    .replace(/\{businessName\}/g, c.businessName || businessName || "")
-                    .replace(/\{category\}/g, c.category || "");
+                    .replace(/\{businessName\}/g, contact.businessName || businessName || "")
+                    .replace(/\{category\}/g, contact.category || "");
 
                 const personalSubject = emailSubject
-                    .replace(/\{name\}/g, c.name || "there")
-                    .replace(/\{businessName\}/g, c.businessName || "");
+                    .replace(/\{name\}/g, contact.name || "there")
+                    .replace(/\{businessName\}/g, contact.businessName || "");
 
                 if (!testMode) {
                     await transporter.sendMail({
@@ -164,26 +175,29 @@ router.post("/send-bulk", requireAdmin, async (req, res) => {
 
                 sent++;
                 await db.collection("email_logs").add({
-                    contactId: contactDoc.id,
-                    contactName: c.name,
+                    contactId: contact.id,
+                    contactName: contact.name,
                     contactEmail: to,
-                    category: c.category,
+                    category: contact.category || "manual",
                     subject: personalSubject,
                     templateId: templateId || null,
                     status: testMode ? "test" : "sent",
                     sentAt: admin.firestore.FieldValue.serverTimestamp(),
                 });
 
-                await contactDoc.ref.update({
-                    followUpCount: admin.firestore.FieldValue.increment(1),
-                    lastEmailAt: admin.firestore.FieldValue.serverTimestamp(),
-                });
+                // Increment follow-up count if it's a Firestore contact
+                if (contact.ref) {
+                    await contact.ref.update({
+                        followUpCount: admin.firestore.FieldValue.increment(1),
+                        lastEmailAt: admin.firestore.FieldValue.serverTimestamp(),
+                    });
+                }
 
             } catch (sendErr) {
                 failed++;
                 errors.push({ email: to, error: sendErr.message });
                 await db.collection("email_logs").add({
-                    contactId: contactDoc.id,
+                    contactId: contact.id,
                     contactEmail: to,
                     status: "failed",
                     error: sendErr.message,
@@ -198,12 +212,57 @@ router.post("/send-bulk", requireAdmin, async (req, res) => {
         res.json({
             sent,
             failed,
-            total: contacts.size,
+            total: contactList.length,
             testMode: !!testMode,
             errors: errors.slice(0, 10),
         });
     } catch (e) {
         console.error("[Email Bulk Error]", e.message);
+        res.status(500).json({ error: e.message });
+    }
+});
+
+// ── POST /api/email/send-single ───────────────────────────────────────────
+// Body: { to, templateId, subject, content }
+router.post("/send-single", requireAdmin, async (req, res) => {
+    const { to, templateId, subject, content } = req.body;
+    if (!to) return res.status(400).json({ error: "Recipient 'to' is required" });
+
+    try {
+        const credDoc = await db.collection("channel_credentials").doc("email").get();
+        if (!credDoc.exists) return res.status(400).json({ error: "Email credentials not configured" });
+        const { senderEmail, businessName } = credDoc.data();
+
+        let emailSubject = subject || "";
+        let emailBody = content || "";
+
+        if (templateId) {
+            const tmplDoc = await db.collection("email_templates").doc(templateId).get();
+            if (tmplDoc.exists) {
+                const tmpl = tmplDoc.data();
+                emailSubject = subject || tmpl.subject || tmpl.title;
+                emailBody = content || tmpl.content;
+            }
+        }
+
+        const transporter = await getTransporter();
+        await transporter.sendMail({
+            from: `"${businessName || "AutoSuite"}" <${senderEmail}>`,
+            to,
+            subject: emailSubject,
+            html: emailBody,
+        });
+
+        await db.collection("email_logs").add({
+            contactEmail: to,
+            subject: emailSubject,
+            status: "sent",
+            sentAt: admin.firestore.FieldValue.serverTimestamp(),
+            templateId: templateId || null
+        });
+
+        res.json({ success: true, message: "Email sent successfully" });
+    } catch (e) {
         res.status(500).json({ error: e.message });
     }
 });

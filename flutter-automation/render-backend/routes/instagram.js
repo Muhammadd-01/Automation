@@ -54,27 +54,38 @@ router.post("/send-bulk", requireAdmin, async (req, res) => {
             return res.status(400).json({ error: "Incomplete Instagram credentials (igUserId + accessToken required)" });
         }
 
-        // Fetch contacts
-        let query = db.collection("instagram_contacts").where("status", "==", "active");
-        if (category && category !== "all") {
-            query = query.where("category", "==", category);
-        }
-        const contacts = await query.get();
+        let contactList = [];
+        const { recipients } = req.body;
 
-        if (contacts.empty) {
-            return res.json({ sent: 0, failed: 0, message: "No active Instagram contacts found" });
+        if (recipients && Array.isArray(recipients) && recipients.length > 0) {
+            // Use direct recipients list (from file upload or manual input)
+            contactList = recipients.map(r => ({
+                id: null, // no firestore id
+                ...r
+            }));
+        } else {
+            // Fetch contacts from Firestore
+            let query = db.collection("instagram_contacts").where("status", "==", "active");
+            if (category && category !== "all") {
+                query = query.where("category", "==", category);
+            }
+            const snap = await query.get();
+            contactList = snap.docs.map(d => ({ id: d.id, ...d.data(), ref: d.ref }));
+        }
+
+        if (contactList.length === 0) {
+            return res.json({ sent: 0, failed: 0, message: "No active Instagram recipients found" });
         }
 
         let sent = 0, failed = 0;
         const errors = [];
 
-        for (const contactDoc of contacts.docs) {
-            const contact = contactDoc.data();
+        for (const contact of contactList) {
             const recipientId = contact.instagramId; // Must be IG user ID, not username
             if (!recipientId) {
                 // Log as skipped — username-only contacts can't receive DMs via API
                 failed++;
-                errors.push({ username: contact.username, error: "No instagramId (numeric ID) stored" });
+                errors.push({ username: contact.username || contact.name, error: "No instagramId (numeric ID) stored" });
                 continue;
             }
 
@@ -104,29 +115,33 @@ router.post("/send-bulk", requireAdmin, async (req, res) => {
                 if (apiRes.ok) {
                     sent++;
                     await db.collection("instagram_logs").add({
-                        contactId: contactDoc.id,
+                        contactId: contact.id,
                         contactName: contact.name,
                         username: contact.username,
                         instagramId: recipientId,
-                        category: contact.category,
+                        category: contact.category || "manual",
                         message: personalised,
                         status: "sent",
                         igMessageId: apiData.message_id,
                         sentAt: admin.firestore.FieldValue.serverTimestamp(),
                     });
-                    await contactDoc.ref.update({
-                        followUpCount: admin.firestore.FieldValue.increment(1),
-                        lastMessageAt: admin.firestore.FieldValue.serverTimestamp(),
-                    });
+
+                    // Increment follow-up count if it's a Firestore contact
+                    if (contact.ref) {
+                        await contact.ref.update({
+                            followUpCount: admin.firestore.FieldValue.increment(1),
+                            lastMessageAt: admin.firestore.FieldValue.serverTimestamp(),
+                        });
+                    }
                 } else {
                     failed++;
                     const errMsg = apiData.error?.message || JSON.stringify(apiData);
-                    errors.push({ username: contact.username, error: errMsg });
+                    errors.push({ username: contact.username || contact.name, error: errMsg });
                     await db.collection("instagram_logs").add({
-                        contactId: contactDoc.id,
+                        contactId: contact.id,
                         contactName: contact.name,
                         username: contact.username,
-                        category: contact.category,
+                        category: contact.category || "manual",
                         status: "failed",
                         error: errMsg,
                         sentAt: admin.firestore.FieldValue.serverTimestamp(),
@@ -134,16 +149,68 @@ router.post("/send-bulk", requireAdmin, async (req, res) => {
                 }
             } catch (sendErr) {
                 failed++;
-                errors.push({ username: contact.username, error: sendErr.message });
+                errors.push({ username: contact.username || contact.name, error: sendErr.message });
             }
 
             // Throttle — Instagram API: ~200 req/hour limit
             await new Promise(r => setTimeout(r, 300));
         }
 
-        res.json({ sent, failed, total: contacts.size, errors: errors.slice(0, 10) });
+        res.json({ sent, failed, total: contactList.length, errors: errors.slice(0, 10) });
     } catch (e) {
         console.error("[Instagram Bulk Error]", e.message);
+        res.status(500).json({ error: e.message });
+    }
+});
+
+// ── POST /api/instagram/send-single ────────────────────────────────────────
+// Body: { igUserId, templateId, message }
+router.post("/send-single", requireAdmin, async (req, res) => {
+    const { igUserId, templateId, message } = req.body;
+    if (!igUserId) return res.status(400).json({ error: "igUserId is required" });
+
+    try {
+        const credDoc = await db.collection("channel_credentials").doc("instagram").get();
+        if (!credDoc.exists) return res.status(400).json({ error: "Instagram credentials not configured" });
+        const { igUserId: senderIgId, accessToken } = credDoc.data();
+
+        let finalMessage = message || "";
+        if (templateId) {
+            const tmplDoc = await db.collection("instagram_templates").doc(templateId).get();
+            if (tmplDoc.exists) finalMessage = message || tmplDoc.data().content;
+        }
+
+        const apiRes = await fetch(
+            `https://graph.facebook.com/v18.0/${senderIgId}/messages`,
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": `Bearer ${accessToken}`,
+                },
+                body: JSON.stringify({
+                    recipient: { id: igUserId },
+                    message: { text: finalMessage },
+                    messaging_type: "MESSAGE_TAG",
+                    tag: "ACCOUNT_UPDATE",
+                }),
+            }
+        );
+        const apiData = await apiRes.json();
+
+        if (apiRes.ok) {
+            await db.collection("instagram_logs").add({
+                instagramId: igUserId,
+                message: finalMessage,
+                status: "sent",
+                sentAt: admin.firestore.FieldValue.serverTimestamp(),
+                templateId: templateId || null
+            });
+            res.json({ success: true, messageId: apiData.message_id });
+        } else {
+            res.status(apiRes.status).json({ error: apiData.error?.message || "Failed to send" });
+        }
+    } catch (e) {
         res.status(500).json({ error: e.message });
     }
 });

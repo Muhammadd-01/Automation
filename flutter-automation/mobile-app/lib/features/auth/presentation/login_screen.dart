@@ -273,8 +273,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                               width: double.infinity,
                               height: 52,
                               child: ElevatedButton(
-                                onPressed: auth.isLoading ? null : _submit,
-                                child: auth.isLoading
+                                onPressed: (auth.isLoading || auth.isLoggedIn)
+                                    ? null
+                                    : _submit,
+                                child: (auth.isLoading || auth.isLoggedIn)
                                     ? const SizedBox(
                                         width: 20,
                                         height: 20,

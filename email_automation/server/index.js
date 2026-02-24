@@ -105,6 +105,7 @@ app.use('/api/ai', require('./routes/aiRoutes'));
 app.use('/api/pitch', require('./routes/pitchRoutes'));
 app.use('/api/template-performance', require('./routes/templatePerformanceRoutes'));
 app.use('/api/discovery', require('./routes/discoveryRoutes'));
+app.use('/api/automation', require('./routes/automationRoutes'));
 
 // Start Scheduler
 runScheduler();

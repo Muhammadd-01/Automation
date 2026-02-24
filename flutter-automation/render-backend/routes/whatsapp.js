@@ -56,23 +56,34 @@ router.post("/send-bulk", requireAdmin, async (req, res) => {
             return res.status(400).json({ error: "Incomplete WhatsApp credentials (phoneNumberId + accessToken required)" });
         }
 
-        // Fetch contacts
-        let query = db.collection("whatsapp_contacts").where("status", "==", "active");
-        if (category && category !== "all") {
-            query = query.where("category", "==", category);
-        }
-        const contacts = await query.get();
+        let contactList = [];
+        const { recipients } = req.body;
 
-        if (contacts.empty) {
-            return res.json({ sent: 0, failed: 0, message: "No active contacts found" });
+        if (recipients && Array.isArray(recipients) && recipients.length > 0) {
+            // Use direct recipients list (from file upload or manual input)
+            contactList = recipients.map(r => ({
+                id: null, // no firestore id
+                ...r
+            }));
+        } else {
+            // Fetch contacts from Firestore
+            let query = db.collection("whatsapp_contacts").where("status", "==", "active");
+            if (category && category !== "all") {
+                query = query.where("category", "==", category);
+            }
+            const snap = await query.get();
+            contactList = snap.docs.map(d => ({ id: d.id, ...d.data(), ref: d.ref }));
+        }
+
+        if (contactList.length === 0) {
+            return res.json({ sent: 0, failed: 0, message: "No recipients found" });
         }
 
         let sent = 0, failed = 0;
         const errors = [];
 
-        for (const contactDoc of contacts.docs) {
-            const contact = contactDoc.data();
-            const phone = contact.phone?.replace(/\D/g, ""); // strip non-digits
+        for (const contact of contactList) {
+            const phone = contact.phone?.toString().replace(/\D/g, ""); // strip non-digits
             if (!phone) { failed++; continue; }
 
             try {
@@ -121,29 +132,32 @@ router.post("/send-bulk", requireAdmin, async (req, res) => {
                 if (apiRes.ok) {
                     sent++;
                     await db.collection("whatsapp_logs").add({
-                        contactId: contactDoc.id,
+                        contactId: contact.id,
                         contactName: contact.name,
                         phone: contact.phone,
-                        category: contact.category,
+                        category: contact.category || "manual",
                         templateName: templateName || null,
                         message: message || null,
                         status: "sent",
                         waMessageId: apiData.messages?.[0]?.id,
                         sentAt: admin.firestore.FieldValue.serverTimestamp(),
                     });
-                    // Increment follow-up count
-                    await contactDoc.ref.update({
-                        followUpCount: admin.firestore.FieldValue.increment(1),
-                        lastMessageAt: admin.firestore.FieldValue.serverTimestamp(),
-                    });
+
+                    // Increment follow-up count if it's a Firestore contact
+                    if (contact.ref) {
+                        await contact.ref.update({
+                            followUpCount: admin.firestore.FieldValue.increment(1),
+                            lastMessageAt: admin.firestore.FieldValue.serverTimestamp(),
+                        });
+                    }
                 } else {
                     failed++;
                     errors.push({ phone, error: apiData.error?.message });
                     await db.collection("whatsapp_logs").add({
-                        contactId: contactDoc.id,
+                        contactId: contact.id,
                         contactName: contact.name,
                         phone: contact.phone,
-                        category: contact.category,
+                        category: contact.category || "manual",
                         status: "failed",
                         error: apiData.error?.message,
                         sentAt: admin.firestore.FieldValue.serverTimestamp(),
@@ -158,9 +172,86 @@ router.post("/send-bulk", requireAdmin, async (req, res) => {
             await new Promise(r => setTimeout(r, 50));
         }
 
-        res.json({ sent, failed, total: contacts.size, errors: errors.slice(0, 10) });
+        res.json({ sent, failed, total: contactList.length, errors: errors.slice(0, 10) });
     } catch (e) {
         console.error("[WhatsApp Bulk Error]", e.message);
+        res.status(500).json({ error: e.message });
+    }
+});
+
+// ── POST /api/whatsapp/send-single ──────────────────────────────────────────
+// Body: { to, templateName, templateId, message }
+router.post("/send-single", requireAdmin, async (req, res) => {
+    const { to, templateName, templateId, message } = req.body;
+    if (!to) return res.status(400).json({ error: "Recipient 'to' is required" });
+    if (!message && !templateName && !templateId) {
+        return res.status(400).json({ error: "message or templateName/templateId required" });
+    }
+
+    try {
+        const credDoc = await db.collection("channel_credentials").doc("whatsapp").get();
+        if (!credDoc.exists) return res.status(400).json({ error: "WhatsApp credentials not configured" });
+        const { phoneNumberId, accessToken } = credDoc.data();
+
+        let finalTemplateName = templateName;
+        if (templateId && !finalTemplateName) {
+            const tDoc = await db.collection("whatsapp_templates").doc(templateId).get();
+            if (tDoc.exists) finalTemplateName = tDoc.data().title;
+        }
+
+        const phone = to.replace(/\D/g, "");
+        let payload;
+
+        if (finalTemplateName) {
+            payload = {
+                messaging_product: "whatsapp",
+                to: phone,
+                type: "template",
+                template: {
+                    name: finalTemplateName,
+                    language: { code: "en_US" },
+                    components: [{
+                        type: "body",
+                        parameters: [{ type: "text", text: "there" }]
+                    }]
+                }
+            };
+        } else {
+            payload = {
+                messaging_product: "whatsapp",
+                to: phone,
+                type: "text",
+                text: { body: message }
+            };
+        }
+
+        const apiRes = await fetch(
+            `https://graph.facebook.com/v18.0/${phoneNumberId}/messages`,
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": `Bearer ${accessToken}`,
+                },
+                body: JSON.stringify(payload),
+            }
+        );
+        const apiData = await apiRes.json();
+
+        if (apiRes.ok) {
+            await db.collection("whatsapp_logs").add({
+                phone: to,
+                status: "sent",
+                waMessageId: apiData.messages?.[0]?.id,
+                sentAt: admin.firestore.FieldValue.serverTimestamp(),
+                message: message || null,
+                templateName: finalTemplateName || null
+            });
+            res.json({ success: true, messageId: apiData.messages?.[0]?.id });
+        } else {
+            res.status(apiRes.status).json({ error: apiData.error?.message || "Failed to send" });
+        }
+    } catch (e) {
         res.status(500).json({ error: e.message });
     }
 });

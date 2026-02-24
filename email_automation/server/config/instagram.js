@@ -260,6 +260,38 @@ const clearSession = () => {
     console.log('🗑️ Instagram session cleared');
 };
 
+const refreshInstagramSession = async () => {
+    console.log('🔄 Refreshing Instagram session...');
+    await closeInstagram();
+    return await initializeInstagram();
+};
+
+const getInstagramStatus = () => ({
+    isLoggedIn,
+    hasSession: hasValidSession()
+});
+
+/**
+ * Trigger the manual login script
+ * This will attempt to open a browser on the server
+ */
+const triggerLogin = () => {
+    const { spawn } = require('child_process');
+    const loginScript = path.join(__dirname, '../loginInstagram.js');
+
+    console.log(`🚀 Triggering Instagram login script: ${loginScript}`);
+
+    // Spawn a new process so it doesn't block the server
+    const child = spawn('node', [loginScript], {
+        detached: true,
+        stdio: 'ignore',
+        cwd: path.join(__dirname, '..')
+    });
+
+    child.unref();
+    return true;
+};
+
 module.exports = {
     initializeInstagram,
     sendInstagramDM,
@@ -267,5 +299,8 @@ module.exports = {
     delay,
     closeInstagram,
     clearSession,
-    hasValidSession
+    hasValidSession,
+    getInstagramStatus,
+    triggerLogin,
+    refreshInstagramSession
 };

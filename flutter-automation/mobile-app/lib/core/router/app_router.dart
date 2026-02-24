@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../constants/app_strings.dart';
@@ -6,29 +7,17 @@ import '../../features/auth/presentation/login_screen.dart';
 import '../../features/auth/presentation/register_screen.dart';
 import '../../features/user/presentation/user_home_screen.dart';
 import '../../features/dashboard/presentation/dashboard_screen.dart';
-import '../../features/contacts/presentation/email_contacts_screen.dart';
-import '../../features/contacts/presentation/whatsapp_contacts_screen.dart';
-import '../../features/contacts/presentation/instagram_contacts_screen.dart';
-import '../../features/campaigns/presentation/campaigns_screen.dart';
-import '../../features/templates/presentation/email_templates_screen.dart';
-import '../../features/templates/presentation/whatsapp_templates_screen.dart';
-import '../../features/templates/presentation/instagram_templates_screen.dart';
 import '../../features/analytics/presentation/analytics_screen.dart';
 import '../../features/analytics/presentation/ab_testing_screen.dart';
-import '../../features/analytics/presentation/template_analytics_screen.dart';
 import '../../features/automation/presentation/automation_screen.dart';
-import '../../features/logs/presentation/logs_screen.dart';
 import '../../features/settings/presentation/settings_screen.dart';
 import '../../features/admin/presentation/admin_management_screen.dart';
 import '../../features/profile/presentation/profile_screen.dart';
 import '../../features/whatsapp/presentation/whatsapp_screen.dart';
 import '../../features/instagram/presentation/instagram_screen.dart';
 import '../../features/scraper/presentation/web_scraper_screen.dart';
-import '../../features/campaigns/presentation/whatsapp_campaigns_screen.dart';
-import '../../features/campaigns/presentation/instagram_campaigns_screen.dart';
-import '../../features/logs/presentation/whatsapp_logs_screen.dart';
-import '../../features/logs/presentation/instagram_logs_screen.dart';
 import '../../features/email/presentation/email_hub_screen.dart';
+import '../../features/auth/presentation/splash_screen.dart';
 import '../../shared/widgets/main_scaffold.dart';
 
 // Public routes — accessible without login
@@ -37,23 +26,19 @@ const _publicRoutes = [AppRoutes.login, AppRoutes.register];
 // Admin-only routes — regular users are redirected to /home
 const _adminRoutes = [
   AppRoutes.dashboard,
-  AppRoutes.contacts,
-  AppRoutes.campaigns,
-  AppRoutes.templates,
-  AppRoutes.logs,
-  AppRoutes.emailHub,
-  AppRoutes.whatsappHub,
-  AppRoutes.whatsappContacts,
+  AppRoutes.emailSend,
+  AppRoutes.emailHistory,
+  AppRoutes.emailTemplates,
+  AppRoutes.emailCredentials,
+  AppRoutes.whatsappSend,
+  AppRoutes.whatsappHistory,
   AppRoutes.whatsappTemplates,
-  AppRoutes.whatsappCampaigns,
-  AppRoutes.whatsappLogs,
-  AppRoutes.instagramHub,
-  AppRoutes.instagramContacts,
+  AppRoutes.whatsappCredentials,
+  AppRoutes.instagramSend,
+  AppRoutes.instagramHistory,
   AppRoutes.instagramTemplates,
-  AppRoutes.instagramCampaigns,
-  AppRoutes.instagramLogs,
+  AppRoutes.instagramCredentials,
   AppRoutes.analytics,
-  AppRoutes.templateAnalytics,
   AppRoutes.abTesting,
   AppRoutes.automation,
   AppRoutes.settings,
@@ -63,12 +48,26 @@ const _adminRoutes = [
   AppRoutes.webScraper,
 ];
 
+// RouterNotifier listens to AuthNotifier and notifies GoRouter to re-run redirect.
+class RouterNotifier extends ChangeNotifier {
+  final Ref _ref;
+  RouterNotifier(this._ref) {
+    _ref.listen(authNotifierProvider, (_, __) => notifyListeners());
+  }
+}
+
+final routerNotifierProvider = Provider((ref) => RouterNotifier(ref));
+
 final appRouterProvider = Provider<GoRouter>((ref) {
-  final auth = ref.watch(authNotifierProvider);
+  // Use read here to prevent recreating the ENTIRE GoRouter instance when state changes.
+  // The refreshListenable will trigger the redirect logic internally.
+  final notifier = ref.read(routerNotifierProvider);
 
   return GoRouter(
-    initialLocation: AppRoutes.login,
+    initialLocation: AppRoutes.splash,
+    refreshListenable: notifier,
     redirect: (context, state) {
+      final auth = ref.read(authNotifierProvider);
       final location = state.matchedLocation;
 
       // Wait while auth is resolving
@@ -83,8 +82,9 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         return AppRoutes.login;
       }
 
-      // Logged in, on a public route → redirect based on role
-      if (loggedIn && _publicRoutes.contains(location)) {
+      // Logged in, on a public route or splash → redirect based on role
+      if (loggedIn &&
+          (_publicRoutes.contains(location) || location == AppRoutes.splash)) {
         return isAdmin ? AppRoutes.dashboard : AppRoutes.userHome;
       }
 
@@ -97,6 +97,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
     },
     routes: [
       // ── Public ────────────────────────────────────────────────────────
+      GoRoute(
+        path: AppRoutes.splash,
+        builder: (ctx, state) => const SplashScreen(),
+      ),
       GoRoute(
         path: AppRoutes.login,
         builder: (ctx, state) => const LoginScreen(),
@@ -122,76 +126,49 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           ),
           // Email
           GoRoute(
-            path: AppRoutes.contacts,
-            builder: (ctx, state) => const EmailContactsScreen(),
-          ),
+              path: AppRoutes.emailSend,
+              builder: (ctx, s) => const EmailSendScreen()),
           GoRoute(
-            path: AppRoutes.campaigns,
-            builder: (ctx, state) => const CampaignsScreen(),
-          ),
+              path: AppRoutes.emailHistory,
+              builder: (ctx, s) => const EmailHistoryScreen()),
           GoRoute(
-            path: AppRoutes.templates,
-            builder: (ctx, state) => const EmailTemplatesScreen(),
-          ),
+              path: AppRoutes.emailTemplates,
+              builder: (ctx, s) => const EmailTemplatesScreen()),
           GoRoute(
-            path: AppRoutes.logs,
-            builder: (ctx, state) => const LogsScreen(),
-          ),
-          // Email Hub
-          GoRoute(
-            path: AppRoutes.emailHub,
-            builder: (ctx, state) => const EmailHubScreen(),
-          ),
+              path: AppRoutes.emailCredentials,
+              builder: (ctx, s) => const EmailCredentialsScreen()),
+
           // WhatsApp
           GoRoute(
-            path: AppRoutes.whatsappHub,
-            builder: (ctx, state) => const WhatsAppScreen(),
-          ),
+              path: AppRoutes.whatsappSend,
+              builder: (ctx, s) => const WhatsAppSendScreen()),
           GoRoute(
-            path: AppRoutes.whatsappContacts,
-            builder: (ctx, state) => const WhatsAppContactsScreen(),
-          ),
+              path: AppRoutes.whatsappHistory,
+              builder: (ctx, s) => const WhatsAppHistoryScreen()),
           GoRoute(
-            path: AppRoutes.whatsappTemplates,
-            builder: (ctx, state) => const WhatsAppTemplatesScreen(),
-          ),
+              path: AppRoutes.whatsappTemplates,
+              builder: (ctx, s) => const WhatsAppTemplatesScreen()),
           GoRoute(
-            path: AppRoutes.whatsappCampaigns,
-            builder: (ctx, state) => const WhatsAppCampaignsScreen(),
-          ),
-          GoRoute(
-            path: AppRoutes.whatsappLogs,
-            builder: (ctx, state) => const WhatsAppLogsScreen(),
-          ),
+              path: AppRoutes.whatsappCredentials,
+              builder: (ctx, s) => const WhatsAppCredentialsScreen()),
+
           // Instagram
           GoRoute(
-            path: AppRoutes.instagramHub,
-            builder: (ctx, state) => const InstagramScreen(),
-          ),
+              path: AppRoutes.instagramSend,
+              builder: (ctx, s) => const InstagramSendScreen()),
           GoRoute(
-            path: AppRoutes.instagramContacts,
-            builder: (ctx, state) => const InstagramContactsScreen(),
-          ),
+              path: AppRoutes.instagramHistory,
+              builder: (ctx, s) => const InstagramHistoryScreen()),
           GoRoute(
-            path: AppRoutes.instagramTemplates,
-            builder: (ctx, state) => const InstagramTemplatesScreen(),
-          ),
+              path: AppRoutes.instagramTemplates,
+              builder: (ctx, s) => const InstagramTemplatesScreen()),
           GoRoute(
-            path: AppRoutes.instagramCampaigns,
-            builder: (ctx, state) => const InstagramCampaignsScreen(),
-          ),
-          GoRoute(
-            path: AppRoutes.instagramLogs,
-            builder: (ctx, state) => const InstagramLogsScreen(),
-          ),
+              path: AppRoutes.instagramCredentials,
+              builder: (ctx, s) => const InstagramCredentialsScreen()),
           // Analytics
           GoRoute(
             path: AppRoutes.analytics,
             builder: (ctx, state) => const AnalyticsScreen(),
-          ),
-          GoRoute(
-            path: AppRoutes.templateAnalytics,
-            builder: (ctx, state) => const TemplateAnalyticsScreen(),
           ),
           GoRoute(
             path: AppRoutes.abTesting,

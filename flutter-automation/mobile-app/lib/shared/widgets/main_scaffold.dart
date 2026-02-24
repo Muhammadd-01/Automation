@@ -19,69 +19,38 @@ class _MainScaffoldState extends ConsumerState<MainScaffold> {
 
   static const _navItems = [
     _NavItem(AppRoutes.dashboard, Icons.dashboard_rounded, 'Dashboard', null),
-    _NavItem(null, null, 'EMAIL', null), // Section header
-    _NavItem(AppRoutes.contacts, Icons.people_rounded, 'Email Contacts', null),
-    _NavItem(AppRoutes.campaigns, Icons.campaign_rounded, 'Campaigns', null),
+    _NavItem(null, null, 'EMAIL', null),
+    _NavItem(AppRoutes.emailSend, Icons.send_rounded, 'Send Email', null),
+    _NavItem(AppRoutes.emailHistory, Icons.history_rounded, 'History', null),
     _NavItem(
-      AppRoutes.templates,
-      Icons.description_rounded,
-      'Email Templates',
-      null,
-    ),
-    _NavItem(AppRoutes.logs, Icons.list_alt_rounded, 'Logs', null),
-    _NavItem(AppRoutes.emailHub, Icons.send_rounded, 'Email Hub', null),
-    _NavItem(null, null, 'WHATSAPP', null), // Section header
-    _NavItem(AppRoutes.whatsappContacts, Icons.contact_phone_rounded,
-        'WA Contacts', null),
-    _NavItem(AppRoutes.whatsappCampaigns, Icons.campaign_rounded,
-        'WA Campaigns', null),
+        AppRoutes.emailTemplates, Icons.description_rounded, 'Templates', null),
+    _NavItem(
+        AppRoutes.emailCredentials, Icons.key_rounded, 'Credentials', null),
+    _NavItem(null, null, 'WHATSAPP', null),
+    _NavItem(AppRoutes.whatsappSend, Icons.send_rounded, 'Send Message', null),
+    _NavItem(AppRoutes.whatsappHistory, Icons.history_rounded, 'History', null),
     _NavItem(AppRoutes.whatsappTemplates, Icons.description_rounded,
-        'WA Templates', null),
-    _NavItem(AppRoutes.whatsappLogs, Icons.list_alt_rounded, 'WA Logs', null),
+        'Templates', null),
     _NavItem(
-      AppRoutes.whatsappHub,
-      Icons.chat_rounded,
-      'WhatsApp Hub',
-      null,
-    ),
-    _NavItem(null, null, 'INSTAGRAM', null), // Section header
-    _NavItem(AppRoutes.instagramContacts, Icons.contact_page_rounded,
-        'IG Contacts', null),
-    _NavItem(AppRoutes.instagramCampaigns, Icons.campaign_rounded,
-        'IG Campaigns', null),
+        AppRoutes.whatsappCredentials, Icons.key_rounded, 'Credentials', null),
+    _NavItem(null, null, 'INSTAGRAM', null),
+    _NavItem(AppRoutes.instagramSend, Icons.send_rounded, 'Send DM', null),
+    _NavItem(
+        AppRoutes.instagramHistory, Icons.history_rounded, 'History', null),
     _NavItem(AppRoutes.instagramTemplates, Icons.description_rounded,
-        'IG Templates', null),
-    _NavItem(AppRoutes.instagramLogs, Icons.list_alt_rounded, 'IG Logs', null),
+        'Templates', null),
     _NavItem(
-      AppRoutes.instagramHub,
-      Icons.camera_alt_rounded,
-      'Instagram Hub',
-      null,
-    ),
-    _NavItem(null, null, 'ANALYTICS', null), // Section header
+        AppRoutes.instagramCredentials, Icons.key_rounded, 'Credentials', null),
+    _NavItem(null, null, 'ANALYTICS', null),
     _NavItem(AppRoutes.analytics, Icons.analytics_rounded, 'Analytics', null),
-    _NavItem(
-      AppRoutes.templateAnalytics,
-      Icons.bar_chart_rounded,
-      'Template Stats',
-      null,
-    ),
     _NavItem(AppRoutes.abTesting, Icons.science_rounded, 'A/B Testing', null),
     _NavItem(AppRoutes.webScraper, Icons.radar_rounded, 'Lead Hunter', null),
-    _NavItem(null, null, 'SYSTEM', null), // Section header
+    _NavItem(null, null, 'SYSTEM', null),
     _NavItem(
-      AppRoutes.automation,
-      Icons.auto_awesome_rounded,
-      'Automation',
-      null,
-    ),
+        AppRoutes.automation, Icons.auto_awesome_rounded, 'Automation', null),
     _NavItem(AppRoutes.settings, Icons.settings_rounded, 'Settings', null),
     _NavItem(
-      AppRoutes.admins,
-      Icons.admin_panel_settings_rounded,
-      'Admins',
-      null,
-    ),
+        AppRoutes.admins, Icons.admin_panel_settings_rounded, 'Admins', null),
     _NavItem(AppRoutes.profile, Icons.person_rounded, 'Profile', null),
   ];
 

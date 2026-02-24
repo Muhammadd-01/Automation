@@ -4,27 +4,26 @@ class AppStrings {
 }
 
 class AppRoutes {
+  static const splash = '/splash';
   static const login = '/login';
   static const register = '/register';
   static const userHome = '/home';
   static const dashboard = '/';
-  static const contacts = '/contacts';
-  static const campaigns = '/campaigns';
-  static const templates = '/templates';
-  static const logs = '/logs';
-  static const emailHub = '/email';
-  static const whatsappHub = '/whatsapp';
-  static const whatsappContacts = '/whatsapp/contacts';
+  static const emailSend = '/email/send';
+  static const emailHistory = '/email/history';
+  static const emailTemplates = '/email/templates';
+  static const emailCredentials = '/email/credentials';
+
+  static const whatsappSend = '/whatsapp/send';
+  static const whatsappHistory = '/whatsapp/history';
   static const whatsappTemplates = '/whatsapp/templates';
-  static const whatsappCampaigns = '/whatsapp/campaigns';
-  static const whatsappLogs = '/whatsapp/logs';
-  static const instagramHub = '/instagram';
-  static const instagramContacts = '/instagram/contacts';
+  static const whatsappCredentials = '/whatsapp/credentials';
+
+  static const instagramSend = '/instagram/send';
+  static const instagramHistory = '/instagram/history';
   static const instagramTemplates = '/instagram/templates';
-  static const instagramCampaigns = '/instagram/campaigns';
-  static const instagramLogs = '/instagram/logs';
+  static const instagramCredentials = '/instagram/credentials';
   static const analytics = '/analytics';
-  static const templateAnalytics = '/analytics/templates';
   static const abTesting = '/analytics/ab-testing';
   static const automation = '/automation';
   static const settings = '/settings';
