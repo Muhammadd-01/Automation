@@ -40,9 +40,12 @@ const TemplateAnalytics = () => {
         try {
             setLoading(true);
             const templatesRes = await axios.get(`/template-performance/templates/${type}`);
-            setTemplates(templatesRes.data);
+            // API may return array directly or wrapped in an object
+            const data = templatesRes.data;
+            setTemplates(Array.isArray(data) ? data : (data?.templates || data?.data || []));
         } catch (error) {
             console.error('Error fetching templates:', error);
+            setTemplates([]);
         } finally {
             setLoading(false);
         }
@@ -60,7 +63,7 @@ const TemplateAnalytics = () => {
 
     const handleRetire = async (templateId, templateType) => {
         try {
-            await axios.post('/template-performance/record-conversion', { templateId, contactId, platform });
+            await axios.put(`/template-performance/retire/${templateId}`, { templateType });
             toast.success('Template retired');
             fetchTemplates(activeTab);
         } catch (error) {
@@ -70,10 +73,7 @@ const TemplateAnalytics = () => {
 
     const handleRestore = async (templateId, templateType) => {
         try {
-            const token = localStorage.getItem('token');
-            await axios.put(`${API_URL}/template-performance/restore/${templateId}`, { templateType }, {
-                headers: { Authorization: `Bearer ${token}` }
-            });
+            await axios.put(`/template-performance/restore/${templateId}`, { templateType });
             toast.success('Template restored');
             fetchTemplates(activeTab);
         } catch (error) {

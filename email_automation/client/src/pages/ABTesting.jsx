@@ -39,9 +39,11 @@ const ABTesting = () => {
         try {
             setLoading(true);
             const res = await axios.get('/ab-tests');
-            setTests(res.data);
+            const data = res.data;
+            setTests(Array.isArray(data) ? data : (data?.tests || data?.data || []));
         } catch (error) {
             console.error('Error fetching tests:', error);
+            setTests([]);
         } finally {
             setLoading(false);
         }
@@ -65,9 +67,10 @@ const ABTesting = () => {
                 case 'email': endpoint = '/campaigns'; break;
             }
             const { data } = await axios.get(endpoint);
-            setTemplates(data);
+            setTemplates(Array.isArray(data) ? data : (data?.templates || data?.data || []));
         } catch (error) {
             console.error('Error fetching templates:', error);
+            setTemplates([]);
         }
     };
 
@@ -102,10 +105,7 @@ const ABTesting = () => {
 
     const handleCancelTest = async (testId) => {
         try {
-            const token = localStorage.getItem('token');
-            await axios.put(`${API_URL}/ab-tests/${testId}/cancel`, {}, {
-                headers: { Authorization: `Bearer ${token}` }
-            });
+            await axios.put(`/ab-tests/${testId}/cancel`, {});
             toast.success('Test cancelled');
             fetchTests();
             fetchSummary();
