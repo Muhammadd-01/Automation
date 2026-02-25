@@ -16,11 +16,11 @@ const InstagramData = () => {
 
     const fetchContacts = async () => {
         try {
-            const { data } = await axios.get('/instagram/contacts');
-            setContacts(data);
+            setContacts(Array.isArray(data) ? data : []);
             setLoading(false);
         } catch (error) {
             console.error('Error fetching contacts:', error);
+            setContacts([]);
             addToast('Failed to load data', 'error');
             setLoading(false);
         }
@@ -43,10 +43,10 @@ const InstagramData = () => {
         addToast('Data exported successfully!', 'success');
     };
 
-    const filteredContacts = contacts.filter(contact =>
-        contact.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        contact.username?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        contact.businessName?.toLowerCase().includes(searchTerm.toLowerCase())
+    const filteredContacts = (Array.isArray(contacts) ? contacts : []).filter(contact =>
+        (contact.name || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (contact.username || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (contact.businessName || '').toLowerCase().includes(searchTerm.toLowerCase())
     );
 
     return (

@@ -39,7 +39,7 @@ const Users = () => {
                 axios.get('/campaigns')
             ]);
 
-            setUsers(usersRes.data);
+            setUsers(Array.isArray(usersRes.data) ? usersRes.data : []);
 
             // Extract unique categories from campaigns
             const uniqueCats = [...new Set((campaignsRes.data || []).map(c => c.category))];
@@ -206,9 +206,9 @@ const Users = () => {
         }
     };
 
-    const filteredUsers = users.filter(user => {
-        const matchesSearch = user.name.toLowerCase().includes(filter.toLowerCase()) ||
-            user.email.toLowerCase().includes(filter.toLowerCase());
+    const filteredUsers = (Array.isArray(users) ? users : []).filter(user => {
+        const matchesSearch = (user.name || '').toLowerCase().includes(filter.toLowerCase()) ||
+            (user.email || '').toLowerCase().includes(filter.toLowerCase());
 
         const matchesCategory = selectedCategoryFilter === 'all' ||
             (user.sentServices && user.sentServices.includes(selectedCategoryFilter)) ||

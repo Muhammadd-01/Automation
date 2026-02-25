@@ -190,7 +190,7 @@ const ABTesting = () => {
                         </div>
                     ) : (
                         <div className="divide-y divide-white/10">
-                            {tests.map((test, index) => (
+                            {(Array.isArray(tests) ? tests : []).map((test, index) => (
                                 <motion.div
                                     key={test._id}
                                     initial={{ opacity: 0, y: 10 }}
@@ -323,7 +323,7 @@ const ABTesting = () => {
                                 className="w-full p-3 bg-gray-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                             >
                                 <option value="">Select Template B</option>
-                                {templates?.filter(t => t._id !== formData.templateAId).map(t => (
+                                {(Array.isArray(templates) ? templates : []).filter(t => t._id !== formData.templateAId).map(t => (
                                     <option key={t._id} value={t._id}>{t.title}</option>
                                 ))}
                             </select>

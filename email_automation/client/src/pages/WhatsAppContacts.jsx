@@ -44,7 +44,7 @@ const WhatsAppContacts = () => {
                 axios.get('/whatsapp/templates')
             ]);
 
-            setContacts(contactsRes.data);
+            setContacts(Array.isArray(contactsRes.data) ? contactsRes.data : []);
 
             const uniqueCats = [...new Set((templatesRes.data || []).map(c => c.category))];
             const formattedCats = uniqueCats.map(cat => ({
@@ -233,9 +233,9 @@ const WhatsAppContacts = () => {
         }
     };
 
-    const filteredContacts = contacts.filter(contact => {
-        const matchesSearch = contact.name.toLowerCase().includes(filter.toLowerCase()) ||
-            contact.phoneNumber.includes(filter);
+    const filteredContacts = (Array.isArray(contacts) ? contacts : []).filter(contact => {
+        const matchesSearch = (contact.name || '').toLowerCase().includes(filter.toLowerCase()) ||
+            (contact.phoneNumber || '').includes(filter);
 
         const matchesCategory = selectedCategoryFilter === 'all' ||
             (contact.sentServices && contact.sentServices.includes(selectedCategoryFilter)) ||

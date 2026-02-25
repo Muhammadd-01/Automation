@@ -15,8 +15,13 @@ const Campaigns = () => {
     });
 
     const fetchCampaigns = async () => {
-        const { data } = await axios.get('/campaigns');
-        setCampaigns(data);
+        try {
+            const { data } = await axios.get('/campaigns');
+            setCampaigns(Array.isArray(data) ? data : []);
+        } catch (error) {
+            console.error('Error fetching campaigns:', error);
+            setCampaigns([]);
+        }
     };
 
     useEffect(() => {
@@ -75,8 +80,8 @@ const Campaigns = () => {
                 <button
                     onClick={() => setShowForm(!showForm)}
                     className={`px-6 py-3 rounded-xl flex items-center gap-2 font-bold transition-all ${showForm
-                            ? 'bg-red-50 text-red-600 hover:bg-red-100'
-                            : 'bg-indigo-600 text-white hover:bg-indigo-700 shadow-lg shadow-indigo-500/30'
+                        ? 'bg-red-50 text-red-600 hover:bg-red-100'
+                        : 'bg-indigo-600 text-white hover:bg-indigo-700 shadow-lg shadow-indigo-500/30'
                         }`}
                 >
                     {showForm ? 'Cancel Creation' : <><Plus size={20} /> New Campaign</>}
