@@ -11,8 +11,11 @@ const { initializeWhatsApp } = require('./config/whatsapp');
 
 // Version: 1.0.2 (Debug Email)
 dotenv.config();
-console.log('🚀 Server Version: 1.0.2');
-console.log('🔍 Checking Environment: BREVO_API_KEY is', !!process.env.BREVO_API_KEY);
+console.log('🚀 Server Version: 1.0.3');
+console.log('🔍 Environment Check:');
+console.log('   - GMAIL_REFRESH_TOKEN:', !!process.env.GMAIL_REFRESH_TOKEN);
+console.log('   - GMAIL_CLIENT_ID:', !!process.env.GMAIL_CLIENT_ID);
+console.log('   - BREVO_API_KEY:', !!process.env.BREVO_API_KEY);
 
 // Initialize Database and Super Admin
 const initializeApp = async () => {
