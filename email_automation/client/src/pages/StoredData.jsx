@@ -102,7 +102,7 @@ const StoredData = () => {
                                 <tr>
                                     <td colSpan="5" className="px-6 py-8 text-center text-slate-500">Loading data...</td>
                                 </tr>
-                            ) : filteredUsers.length === 0 ? (
+                            ) : filteredUsers?.length === 0 ? (
                                 <tr>
                                     <td colSpan="5" className="px-6 py-8 text-center text-slate-500">No contacts found matching your search.</td>
                                 </tr>
@@ -147,7 +147,7 @@ const StoredData = () => {
                     </table>
                 </div>
                 <div className="bg-slate-50 px-6 py-4 border-t border-slate-200 text-sm text-slate-500 flex justify-between items-center">
-                    <span>Showing {filteredUsers.length} of {users.length} contacts</span>
+                    <span>Showing {filteredUsers?.length || 0} of {users?.length || 0} contacts</span>
                 </div>
             </div>
         </div>

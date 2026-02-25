@@ -513,7 +513,7 @@ const WhatsAppContacts = () => {
                                         type="checkbox"
                                         className="w-5 h-5 rounded border-slate-300 text-green-600 focus:ring-green-500 cursor-pointer accent-green-600"
                                         onChange={handleSelectAll}
-                                        checked={filteredContacts.length > 0 && selectedIds.length === filteredContacts.length}
+                                        checked={filteredContacts?.length > 0 && selectedIds.length === filteredContacts.length}
                                     />
                                 </th>
                                 <th className="px-6 py-4 text-sm font-bold text-slate-600 uppercase tracking-wider">Name</th>
@@ -629,7 +629,7 @@ const WhatsAppContacts = () => {
                                 </AnimatePresence>
                             )}
 
-                            {!isSearching && filteredContacts.length === 0 && (
+                            {!isSearching && filteredContacts?.length === 0 && (
                                 <tr>
                                     <td colSpan="6" className="text-center py-12 text-slate-400">
                                         No contacts found matching your search.

@@ -235,7 +235,7 @@ const TemplateAnalytics = () => {
                         <div className="flex items-center justify-center py-20">
                             <div className="animate-spin rounded-full h-10 w-10 border-t-2 border-purple-500"></div>
                         </div>
-                    ) : templates.length === 0 ? (
+                    ) : templates?.length === 0 ? (
                         <div className="text-center py-20 text-gray-400">
                             No templates found. Create some templates first.
                         </div>

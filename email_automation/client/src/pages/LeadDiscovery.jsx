@@ -251,7 +251,7 @@ const LeadDiscovery = () => {
                                     />
 
                                     {/* Autocomplete Dropdown */}
-                                    {showNicheSuggestions && filteredNiches.length > 0 && (
+                                    {showNicheSuggestions && filteredNiches?.length > 0 && (
                                         <div className="absolute z-50 w-full mt-1 bg-white border border-gray-200 rounded-lg shadow-lg max-h-60 overflow-y-auto">
                                             {filteredNiches.slice(0, 10).map((niche, idx) => (
                                                 <div
@@ -307,7 +307,7 @@ const LeadDiscovery = () => {
                                     />
 
                                     {/* Autocomplete Dropdown */}
-                                    {showLocationSuggestions && filteredLocations.length > 0 && (
+                                    {showLocationSuggestions && filteredLocations?.length > 0 && (
                                         <div className="absolute z-50 w-full mt-1 bg-white border border-gray-200 rounded-lg shadow-lg max-h-60 overflow-y-auto">
                                             {filteredLocations.slice(0, 10).map((location, idx) => (
                                                 <div
@@ -373,7 +373,7 @@ const LeadDiscovery = () => {
                         <div className="flex justify-center p-12"><Loader2 className="animate-spin text-blue-600" size={40} /></div>
                     ) : (
                         <div className="grid grid-cols-1 gap-6">
-                            {leads.length === 0 && !loading && !searching && (
+                            {leads?.length === 0 && !loading && !searching && (
                                 <div className="text-center p-12 bg-white rounded-xl border border-dashed border-gray-200">
                                     <Bot className="mx-auto text-gray-300 mb-4" size={48} />
                                     <h3 className="text-lg font-medium text-gray-900">No active scan results</h3>
@@ -471,7 +471,7 @@ const LeadDiscovery = () => {
                             <TrendingUp size={18} className="text-blue-600" /> Search History Logs
                         </div>
                         <div className="max-h-[70vh] overflow-y-auto">
-                            {history.length === 0 ? (
+                            {history?.length === 0 ? (
                                 <div className="p-8 text-center text-gray-400 text-sm">No history yet</div>
                             ) : (
                                 history.map((entry, idx) => (

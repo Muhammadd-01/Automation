@@ -333,7 +333,7 @@ const Dashboard = () => {
                                 </div>
                             );
                         })}
-                        {(!analytics.waCategoryBreakdown || analytics.waCategoryBreakdown.length === 0) && (
+                        {(!analytics.waCategoryBreakdown || analytics.waCategoryBreakdown?.length === 0) && (
                             <p className="text-slate-400 text-sm text-center py-4">No data yet</p>
                         )}
                     </div>
@@ -367,7 +367,7 @@ const Dashboard = () => {
                                 </div>
                             );
                         })}
-                        {(!analytics.igCategoryBreakdown || analytics.igCategoryBreakdown.length === 0) && (
+                        {(!analytics.igCategoryBreakdown || analytics.igCategoryBreakdown?.length === 0) && (
                             <p className="text-slate-400 text-sm text-center py-4">No data yet</p>
                         )}
                     </div>
@@ -412,7 +412,7 @@ const Dashboard = () => {
                                 </div>
                             </div>
                         ))}
-                        {analytics.recentActivity.length === 0 && (
+                        {analytics.recentActivity?.length === 0 && (
                             <p className="text-slate-400 text-center py-4">No recent activity</p>
                         )}
                     </div>

@@ -472,7 +472,7 @@ const Users = () => {
                                         type="checkbox"
                                         className="w-5 h-5 rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer accent-blue-600"
                                         onChange={handleSelectAll}
-                                        checked={filteredUsers.length > 0 && selectedIds.length === filteredUsers.length}
+                                        checked={filteredUsers?.length > 0 && selectedIds.length === filteredUsers.length}
                                     />
                                 </th>
                                 <th className="px-6 py-4 text-sm font-bold text-slate-600 uppercase tracking-wider">Name</th>
@@ -588,7 +588,7 @@ const Users = () => {
                                 </AnimatePresence>
                             )}
 
-                            {!isSearching && filteredUsers.length === 0 && (
+                            {!isSearching && filteredUsers?.length === 0 && (
                                 <tr>
                                     <td colSpan="6" className="text-center py-12 text-slate-400">
                                         No users found matching your search.
