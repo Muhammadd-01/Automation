@@ -59,7 +59,7 @@ const PitchGenerator = () => {
         try {
             const token = localStorage.getItem('token');
             const { data } = await axios.get('/pitch/services');
-            setServices(data);
+            setServices(Array.isArray(data) ? data : []);
         } catch (error) {
             console.error('Error fetching services:', error);
         }
@@ -142,7 +142,7 @@ const PitchGenerator = () => {
                                 className="w-full p-3 bg-gray-700/50 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
                             >
                                 <option value="">Select a service...</option>
-                                {services.map(s => (
+                                {(Array.isArray(services) ? services : []).map(s => (
                                     <option key={s.id} value={s.id}>{s.name}</option>
                                 ))}
                             </select>
@@ -273,7 +273,7 @@ const PitchGenerator = () => {
                                 <pre className="whitespace-pre-wrap text-sm">{generatedPitches.email.body}</pre>
                             </div>
                             <div className="flex flex-wrap gap-2">
-                                {generatedPitches.evaluation?.emailReasoning?.map((reason, i) => (
+                                {(Array.isArray(generatedPitches.evaluation?.emailReasoning) ? generatedPitches.evaluation.emailReasoning : []).map((reason, i) => (
                                     <span key={i} className="text-xs px-2 py-1 bg-green-500/20 text-green-400 rounded">
                                         {reason}
                                     </span>
@@ -302,7 +302,7 @@ const PitchGenerator = () => {
                                 <pre className="whitespace-pre-wrap text-sm">{generatedPitches.whatsapp}</pre>
                             </div>
                             <div className="flex flex-wrap gap-2">
-                                {generatedPitches.evaluation?.whatsappReasoning?.map((reason, i) => (
+                                {(Array.isArray(generatedPitches.evaluation?.whatsappReasoning) ? generatedPitches.evaluation.whatsappReasoning : []).map((reason, i) => (
                                     <span key={i} className="text-xs px-2 py-1 bg-green-500/20 text-green-400 rounded">
                                         {reason}
                                     </span>
@@ -331,7 +331,7 @@ const PitchGenerator = () => {
                                 <pre className="whitespace-pre-wrap text-sm">{generatedPitches.instagram}</pre>
                             </div>
                             <div className="flex flex-wrap gap-2">
-                                {generatedPitches.evaluation?.instagramReasoning?.map((reason, i) => (
+                                {(Array.isArray(generatedPitches.evaluation?.instagramReasoning) ? generatedPitches.evaluation.instagramReasoning : []).map((reason, i) => (
                                     <span key={i} className="text-xs px-2 py-1 bg-green-500/20 text-green-400 rounded">
                                         {reason}
                                     </span>
@@ -346,7 +346,7 @@ const PitchGenerator = () => {
                                 <h3 className="font-semibold">Recommendations</h3>
                             </div>
                             <ul className="space-y-2">
-                                {generatedPitches.evaluation?.recommendations?.map((rec, i) => (
+                                {(Array.isArray(generatedPitches.evaluation?.recommendations) ? generatedPitches.evaluation.recommendations : []).map((rec, i) => (
                                     <li key={i} className="flex items-start gap-2 text-sm text-gray-300">
                                         <ThumbsUp className="text-indigo-400 mt-0.5" size={14} />
                                         {rec}

@@ -18,7 +18,7 @@ const CvWhatsAppData = () => {
     const fetchData = async () => {
         try {
             const res = await axios.get('/cv/whatsapp-logs');
-            setLogs(res.data);
+            setLogs(Array.isArray(res.data) ? res.data : []);
         } catch (error) {
             console.error("Failed to fetch logs", error);
         }
@@ -152,7 +152,7 @@ const CvWhatsAppData = () => {
                         </thead>
                         <tbody className="divide-y divide-slate-100">
                             <AnimatePresence>
-                                {filteredLogs.map((log) => (
+                                {(Array.isArray(filteredLogs) ? filteredLogs : []).map((log) => (
                                     <motion.tr
                                         key={log._id}
                                         initial={{ opacity: 0 }}

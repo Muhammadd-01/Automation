@@ -22,10 +22,11 @@ const CvEmailData = () => {
     const fetchData = async () => {
         try {
             const res = await axios.get('/cv/email-logs');
-            setLogs(res.data);
+            const data = Array.isArray(res.data) ? res.data : [];
+            setLogs(data);
 
             // Extract unique senders and check which have saved credentials
-            const uniqueSenders = [...new Set(res.data.map(log => log.sender))];
+            const uniqueSenders = [...new Set(data.map(log => log.sender))];
             const sendersWithCreds = new Set();
 
             for (const sender of uniqueSenders) {
@@ -51,9 +52,9 @@ const CvEmailData = () => {
         return () => clearInterval(interval);
     }, []);
 
-    const filteredLogs = logs.filter(log =>
-        log.recipient.toLowerCase().includes(filter.toLowerCase()) ||
-        log.subject.toLowerCase().includes(filter.toLowerCase())
+    const filteredLogs = (Array.isArray(logs) ? logs : []).filter(log =>
+        (log.recipient || '').toLowerCase().includes(filter.toLowerCase()) ||
+        (log.subject || '').toLowerCase().includes(filter.toLowerCase())
     );
 
     const handleSelectAll = (e) => {
@@ -199,7 +200,7 @@ const CvEmailData = () => {
                         </thead>
                         <tbody className="divide-y divide-slate-100">
                             <AnimatePresence>
-                                {filteredLogs.map((log) => (
+                                {(Array.isArray(filteredLogs) ? filteredLogs : []).map((log) => (
                                     <motion.tr
                                         key={log._id}
                                         initial={{ opacity: 0 }}

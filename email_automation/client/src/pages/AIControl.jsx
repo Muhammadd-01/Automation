@@ -169,7 +169,7 @@ const AIControl = () => {
                             <span className="px-2 py-1 bg-red-500 rounded text-xs">{hotLeads.length}</span>
                         </div>
                         <div className="grid gap-3">
-                            {hotLeads?.slice(0, 5).map(lead => (
+                            {(Array.isArray(hotLeads) ? hotLeads : []).slice(0, 5).map(lead => (
                                 <div key={lead._id} className="flex justify-between items-center bg-white/5 rounded-lg p-3">
                                     <div className="flex items-center gap-3">
                                         <span className="text-xl">{getPlatformIcon(lead.contactType)}</span>
@@ -208,7 +208,7 @@ const AIControl = () => {
                             </div>
                         ) : (
                             <div className="divide-y divide-white/10 max-h-[600px] overflow-y-auto">
-                                {conversations.map((conv, index) => (
+                                {(Array.isArray(conversations) ? conversations : []).map((conv, index) => (
                                     <motion.div
                                         key={conv._id}
                                         initial={{ opacity: 0, x: -10 }}
@@ -281,7 +281,7 @@ const AIControl = () => {
                                 </div>
 
                                 <div className="space-y-3 max-h-[500px] overflow-y-auto">
-                                    {selectedConversation.messages?.map((msg, i) => (
+                                    {(Array.isArray(selectedConversation.messages) ? selectedConversation.messages : []).map((msg, i) => (
                                         <div
                                             key={i}
                                             className={`p-3 rounded-lg ${msg.role === 'client'

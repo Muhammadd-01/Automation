@@ -16,6 +16,7 @@ const WhatsAppData = () => {
 
     const fetchContacts = async () => {
         try {
+            const { data } = await axios.get('/whatsapp/contacts');
             setContacts(Array.isArray(data) ? data : []);
             setLoading(false);
         } catch (error) {

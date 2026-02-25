@@ -67,7 +67,7 @@ const LeadDiscovery = () => {
     const fetchHistory = async () => {
         try {
             const res = await axios.get('/discovery/history');
-            setHistory(res.data);
+            setHistory(Array.isArray(res.data) ? res.data : []);
         } catch (err) {
             console.error('Error fetching history:', err);
         }
@@ -96,7 +96,7 @@ const LeadDiscovery = () => {
         setLoading(true);
         try {
             const res = await axios.get(`/discovery/leads?sessionId=${sessionId}`);
-            setLeads(res.data);
+            setLeads(Array.isArray(res.data) ? res.data : []);
             setActiveSessionId(sessionId);
         } catch (err) {
             console.error('Error fetching leads:', err);
@@ -253,7 +253,7 @@ const LeadDiscovery = () => {
                                     {/* Autocomplete Dropdown */}
                                     {showNicheSuggestions && filteredNiches?.length > 0 && (
                                         <div className="absolute z-50 w-full mt-1 bg-white border border-gray-200 rounded-lg shadow-lg max-h-60 overflow-y-auto">
-                                            {filteredNiches.slice(0, 10).map((niche, idx) => (
+                                            {(Array.isArray(filteredNiches) ? filteredNiches : []).slice(0, 10).map((niche, idx) => (
                                                 <div
                                                     key={idx}
                                                     onClick={() => {
@@ -309,7 +309,7 @@ const LeadDiscovery = () => {
                                     {/* Autocomplete Dropdown */}
                                     {showLocationSuggestions && filteredLocations?.length > 0 && (
                                         <div className="absolute z-50 w-full mt-1 bg-white border border-gray-200 rounded-lg shadow-lg max-h-60 overflow-y-auto">
-                                            {filteredLocations.slice(0, 10).map((location, idx) => (
+                                            {(Array.isArray(filteredLocations) ? filteredLocations : []).slice(0, 10).map((location, idx) => (
                                                 <div
                                                     key={idx}
                                                     onClick={() => {
@@ -381,7 +381,7 @@ const LeadDiscovery = () => {
                                 </div>
                             )}
 
-                            {leads.map((lead) => (
+                            {(Array.isArray(leads) ? leads : []).map((lead) => (
                                 <div key={lead._id} className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden hover:border-blue-200 transition-all">
                                     <div className="p-6">
                                         <div className="flex justify-between items-start mb-4">
@@ -448,7 +448,7 @@ const LeadDiscovery = () => {
                                                     <h4 className="text-sm font-bold text-red-700 uppercase tracking-wider">Critical Mistakes Detected:</h4>
                                                 </div>
                                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-                                                    {lead.mistakesFound?.slice(0, 4).map((m, i) => (
+                                                    {(Array.isArray(lead.mistakesFound) ? lead.mistakesFound : []).slice(0, 4).map((m, i) => (
                                                         <div key={i} className="flex gap-2 text-xs text-red-600">
                                                             <div className="mt-1 w-1.5 h-1.5 bg-red-400 rounded-full flex-shrink-0" />
                                                             <span><strong>[{m.area}]</strong> {m.mistake}</span>
@@ -474,7 +474,7 @@ const LeadDiscovery = () => {
                             {history?.length === 0 ? (
                                 <div className="p-8 text-center text-gray-400 text-sm">No history yet</div>
                             ) : (
-                                history.map((entry, idx) => (
+                                (Array.isArray(history) ? history : []).map((entry, idx) => (
                                     <button
                                         key={idx}
                                         onClick={() => fetchLeads(entry.sessionId)}

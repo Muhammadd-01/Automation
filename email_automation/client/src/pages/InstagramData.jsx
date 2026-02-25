@@ -16,6 +16,7 @@ const InstagramData = () => {
 
     const fetchContacts = async () => {
         try {
+            const { data } = await axios.get('/instagram/contacts');
             setContacts(Array.isArray(data) ? data : []);
             setLoading(false);
         } catch (error) {

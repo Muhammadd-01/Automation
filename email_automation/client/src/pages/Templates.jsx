@@ -25,7 +25,7 @@ const Templates = () => {
     const fetchCampaigns = async () => {
         try {
             const { data } = await axios.get('/campaigns');
-            setCampaigns(data);
+            setCampaigns(Array.isArray(data) ? data : []);
         } catch (error) {
             addToast('Failed to load templates', 'error');
         }

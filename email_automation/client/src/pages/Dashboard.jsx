@@ -282,13 +282,13 @@ const Dashboard = () => {
                         Email Distribution
                     </h3>
                     <div className="grid grid-cols-1 gap-4">
-                        {analytics.categoryBreakdown?.map((cat, idx) => {
+                        {(Array.isArray(analytics.categoryBreakdown) ? analytics.categoryBreakdown : []).map((cat, idx) => {
                             const percentage = analytics.emailContacts > 0 ? ((cat.count / analytics.emailContacts) * 100).toFixed(1) : 0;
                             return (
                                 <div key={idx} className="bg-slate-50 p-4 rounded-xl border border-slate-100">
                                     <div className="flex justify-between items-center mb-2">
                                         <span className="font-semibold text-slate-700 capitalize text-sm">
-                                            {cat._id.replace(/_/g, ' ')}
+                                            {(cat._id || '').replace(/_/g, ' ')}
                                         </span>
                                         <span className="text-xs font-bold text-blue-600">{cat.count}</span>
                                     </div>
@@ -312,14 +312,14 @@ const Dashboard = () => {
                         WhatsApp Distribution
                     </h3>
                     <div className="grid grid-cols-1 gap-4">
-                        {analytics.waCategoryBreakdown?.map((cat, idx) => {
+                        {(Array.isArray(analytics.waCategoryBreakdown) ? analytics.waCategoryBreakdown : []).map((cat, idx) => {
                             const total = analytics.platforms?.whatsapp?.contacts || 1;
                             const percentage = ((cat.count / total) * 100).toFixed(1);
                             return (
                                 <div key={idx} className="bg-emerald-50 p-4 rounded-xl border border-emerald-100">
                                     <div className="flex justify-between items-center mb-2">
                                         <span className="font-semibold text-slate-700 capitalize text-sm">
-                                            {cat._id.replace(/_/g, ' ')}
+                                            {(cat._id || '').replace(/_/g, ' ')}
                                         </span>
                                         <span className="text-xs font-bold text-emerald-600">{cat.count}</span>
                                     </div>
@@ -346,14 +346,14 @@ const Dashboard = () => {
                         Instagram Distribution
                     </h3>
                     <div className="grid grid-cols-1 gap-4">
-                        {analytics.igCategoryBreakdown?.map((cat, idx) => {
+                        {(Array.isArray(analytics.igCategoryBreakdown) ? analytics.igCategoryBreakdown : []).map((cat, idx) => {
                             const total = analytics.platforms?.instagram?.contacts || 1;
                             const percentage = ((cat.count / total) * 100).toFixed(1);
                             return (
                                 <div key={idx} className="bg-pink-50 p-4 rounded-xl border border-pink-100">
                                     <div className="flex justify-between items-center mb-2">
                                         <span className="font-semibold text-slate-700 capitalize text-sm">
-                                            {cat._id.replace(/_/g, ' ')}
+                                            {(cat._id || '').replace(/_/g, ' ')}
                                         </span>
                                         <span className="text-xs font-bold text-pink-600">{cat.count}</span>
                                     </div>
@@ -384,7 +384,7 @@ const Dashboard = () => {
                         Recent Activity
                     </h3>
                     <div className="space-y-3">
-                        {analytics.recentActivity?.slice(0, 8).map((log, idx) => (
+                        {(Array.isArray(analytics.recentActivity) ? analytics.recentActivity : []).slice(0, 8).map((log, idx) => (
                             <div key={idx} className="flex items-center gap-4 p-3 bg-slate-50 rounded-xl hover:bg-slate-100 transition-colors">
                                 <div className={`p-2 rounded-lg shrink-0 ${log.type === 'whatsapp' ? 'bg-green-100 text-green-600' :
                                     log.type === 'instagram' ? 'bg-pink-100 text-pink-600' :

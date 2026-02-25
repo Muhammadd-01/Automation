@@ -25,7 +25,7 @@ const InstagramTemplates = () => {
     const fetchTemplates = async () => {
         try {
             const { data } = await axios.get('/instagram/templates');
-            setTemplates(data);
+            setTemplates(Array.isArray(data) ? data : []);
         } catch (error) {
             addToast('Failed to load templates', 'error');
         }

@@ -141,7 +141,7 @@ const AdminManagement = () => {
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-slate-100">
-                            {admins?.map(adm => (
+                            {(Array.isArray(admins) ? admins : []).map(adm => (
                                 <tr key={adm._id} className="hover:bg-slate-50 transition-colors group">
                                     <td className="px-8 py-5">
                                         <div className="flex items-center gap-4">
