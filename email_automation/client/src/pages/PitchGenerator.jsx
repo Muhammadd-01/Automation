@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import axios from 'axios';
+import axios from '../api/axios';
 import { useNavigate } from 'react-router-dom';
 import {
     Sparkles, Mail, MessagesSquare, Send, Copy,
@@ -27,7 +27,7 @@ const PitchGenerator = () => {
     const [generatedPitches, setGeneratedPitches] = useState(null);
     const [copiedPitch, setCopiedPitch] = useState(null);
 
-    const API_URL = import.meta.env.VITE_API_URL ? `${import.meta.env.VITE_API_URL}/api` : 'http://localhost:5001/api';
+
 
     useEffect(() => {
         const token = localStorage.getItem('token');
@@ -58,9 +58,7 @@ const PitchGenerator = () => {
     const fetchServices = async () => {
         try {
             const token = localStorage.getItem('token');
-            const { data } = await axios.get(`${API_URL}/pitch/services`, {
-                headers: { Authorization: `Bearer ${token}` }
-            });
+            const { data } = await axios.get('/pitch/services');
             setServices(data);
         } catch (error) {
             console.error('Error fetching services:', error);

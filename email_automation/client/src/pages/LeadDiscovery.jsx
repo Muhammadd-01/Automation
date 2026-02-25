@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import axios from 'axios';
+import axios from '../api/axios';
 import { Search, MapPin, Loader2, FileText, ExternalLink, Filter, TrendingUp, Monitor, Smartphone, Globe, Bot, Download, Mail, Phone, Star, Trash2 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { useNavigate } from 'react-router-dom';
@@ -58,7 +58,7 @@ const LeadDiscovery = () => {
         'Rome, Italy', 'Milan, Italy', 'Karachi, Pakistan', 'Lahore, Pakistan', 'Islamabad, Pakistan'
     ];
 
-    const API_URL = import.meta.env.VITE_API_URL ? `${import.meta.env.VITE_API_URL}/api` : 'http://localhost:5001/api';
+
 
     useEffect(() => {
         fetchHistory();
@@ -66,9 +66,7 @@ const LeadDiscovery = () => {
 
     const fetchHistory = async () => {
         try {
-            const res = await axios.get(`${API_URL}/discovery/history`, {
-                headers: { Authorization: `Bearer ${localStorage.getItem('token')}` }
-            });
+            const res = await axios.get('/discovery/history');
             setHistory(res.data);
         } catch (err) {
             console.error('Error fetching history:', err);
@@ -80,9 +78,7 @@ const LeadDiscovery = () => {
 
         const deleteToast = toast.loading('Deleting search session...');
         try {
-            await axios.delete(`${API_URL}/discovery/history/${sessionId}`, {
-                headers: { Authorization: `Bearer ${localStorage.getItem('token')}` }
-            });
+            await axios.delete(`/discovery/history/${sessionId}`);
             toast.success('Search session deleted', { id: deleteToast });
             fetchHistory();
             if (activeSessionId === sessionId) {
@@ -99,9 +95,7 @@ const LeadDiscovery = () => {
         if (!sessionId) return;
         setLoading(true);
         try {
-            const res = await axios.get(`${API_URL}/discovery/leads?sessionId=${sessionId}`, {
-                headers: { Authorization: `Bearer ${localStorage.getItem('token')}` }
-            });
+            const res = await axios.get(`/discovery/leads?sessionId=${sessionId}`);
             setLeads(res.data);
             setActiveSessionId(sessionId);
         } catch (err) {
@@ -119,9 +113,7 @@ const LeadDiscovery = () => {
         const searchToast = toast.loading(`Searching for ${searchParams.niche} in ${searchParams.location}...`);
 
         try {
-            const res = await axios.post(`${API_URL}/discovery/search`, searchParams, {
-                headers: { Authorization: `Bearer ${localStorage.getItem('token')}` }
-            });
+            const res = await axios.post('/discovery/search', searchParams);
 
             toast.success('Discovery mission complete! Leads found.', { id: searchToast });
 
@@ -145,9 +137,7 @@ const LeadDiscovery = () => {
         setModalMode(mode);
 
         try {
-            const res = await axios.get(`${API_URL}/discovery/report/${lead.reportPath.split('/').pop()}`, {
-                headers: { Authorization: `Bearer ${localStorage.getItem('token')}` }
-            });
+            const res = await axios.get(`/discovery/report/${lead.reportPath.split('/').pop()}`);
             setSelectedReport({ content: res.data, filename: lead.reportPath });
         } catch (err) {
             console.error('Report load error:', err);
@@ -168,10 +158,7 @@ const LeadDiscovery = () => {
 
     const handleExport = async () => {
         try {
-            const res = await axios.get(`${API_URL}/discovery/export`, {
-                headers: { Authorization: `Bearer ${localStorage.getItem('token')}` },
-                responseType: 'blob'
-            });
+            const res = await axios.get('/discovery/export', { responseType: 'blob' });
             const url = window.URL.createObjectURL(new Blob([res.data]));
             downloadFile(url, 'leads_export.csv');
             toast.success('Leads exported successfully!');
@@ -182,10 +169,7 @@ const LeadDiscovery = () => {
 
     const handleDownloadReport = async (filename) => {
         try {
-            const res = await axios.get(`${API_URL}/discovery/report/${filename.split('/').pop()}?download=true`, {
-                headers: { Authorization: `Bearer ${localStorage.getItem('token')}` },
-                responseType: 'blob'
-            });
+            const res = await axios.get(`/discovery/report/${filename.split('/').pop()}?download=true`, { responseType: 'blob' });
             const url = window.URL.createObjectURL(new Blob([res.data]));
             downloadFile(url, filename.split('/').pop());
             toast.success('Report download started!');

@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import axios from 'axios';
+import axios from '../api/axios';
 import { useNavigate } from 'react-router-dom';
 import {
     FlaskConical, Play, Pause, Trophy, TrendingUp,
@@ -23,7 +23,7 @@ const ABTesting = () => {
         templateBId: ''
     });
 
-    const API_URL = import.meta.env.VITE_API_URL ? `${import.meta.env.VITE_API_URL}/api` : 'http://localhost:5001/api';
+
 
     useEffect(() => {
         const token = localStorage.getItem('token');
@@ -38,11 +38,8 @@ const ABTesting = () => {
     const fetchTests = async () => {
         try {
             setLoading(true);
-            const token = localStorage.getItem('token');
-            const { data } = await axios.get(`${API_URL}/ab-tests`, {
-                headers: { Authorization: `Bearer ${token}` }
-            });
-            setTests(data);
+            const res = await axios.get('/ab-tests');
+            setTests(res.data);
         } catch (error) {
             console.error('Error fetching tests:', error);
         } finally {
@@ -52,11 +49,8 @@ const ABTesting = () => {
 
     const fetchSummary = async () => {
         try {
-            const token = localStorage.getItem('token');
-            const { data } = await axios.get(`${API_URL}/ab-tests/summary`, {
-                headers: { Authorization: `Bearer ${token}` }
-            });
-            setSummary(data);
+            const res = await axios.get('/ab-tests/summary');
+            setSummary(res.data);
         } catch (error) {
             console.error('Error fetching summary:', error);
         }
@@ -64,16 +58,13 @@ const ABTesting = () => {
 
     const fetchTemplates = async (platform) => {
         try {
-            const token = localStorage.getItem('token');
             let endpoint;
             switch (platform) {
                 case 'whatsapp': endpoint = '/whatsapp/templates'; break;
                 case 'instagram': endpoint = '/instagram/templates'; break;
                 case 'email': endpoint = '/campaigns'; break;
             }
-            const { data } = await axios.get(`${API_URL}${endpoint}`, {
-                headers: { Authorization: `Bearer ${token}` }
-            });
+            const { data } = await axios.get(endpoint);
             setTemplates(data);
         } catch (error) {
             console.error('Error fetching templates:', error);
@@ -87,10 +78,7 @@ const ABTesting = () => {
 
     const handleCreateTest = async () => {
         try {
-            const token = localStorage.getItem('token');
-            await axios.post(`${API_URL}/ab-tests`, formData, {
-                headers: { Authorization: `Bearer ${token}` }
-            });
+            const res = await axios.post('/ab-tests', formData);
             toast.success('A/B Test created!');
             setShowCreateModal(false);
             setFormData({ name: '', service: '', platform: 'whatsapp', templateAId: '', templateBId: '' });
@@ -101,12 +89,9 @@ const ABTesting = () => {
         }
     };
 
-    const handleCompleteTest = async (testId) => {
+    const handleCompleteTest = async (testId, winnerId) => {
         try {
-            const token = localStorage.getItem('token');
-            await axios.put(`${API_URL}/ab-tests/${testId}/complete`, {}, {
-                headers: { Authorization: `Bearer ${token}` }
-            });
+            await axios.post(`/ab-tests/${testId}/complete`, { winnerId });
             toast.success('Test completed!');
             fetchTests();
             fetchSummary();

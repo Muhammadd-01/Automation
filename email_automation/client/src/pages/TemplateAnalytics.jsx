@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import axios from 'axios';
+import axios from '../api/axios';
 import { useNavigate } from 'react-router-dom';
 import {
     BarChart3, TrendingUp, TrendingDown, Award, AlertTriangle,
@@ -15,7 +15,7 @@ const TemplateAnalytics = () => {
     const [dashboardData, setDashboardData] = useState(null);
     const [templates, setTemplates] = useState([]);
 
-    const API_URL = import.meta.env.VITE_API_URL ? `${import.meta.env.VITE_API_URL}/api` : 'http://localhost:5001/api';
+
 
     useEffect(() => {
         const token = localStorage.getItem('token');
@@ -29,11 +29,8 @@ const TemplateAnalytics = () => {
 
     const fetchDashboardData = async () => {
         try {
-            const token = localStorage.getItem('token');
-            const { data } = await axios.get(`${API_URL}/template-performance/dashboard`, {
-                headers: { Authorization: `Bearer ${token}` }
-            });
-            setDashboardData(data);
+            const res = await axios.get('/template-performance/dashboard');
+            setDashboardData(res.data);
         } catch (error) {
             console.error('Error fetching dashboard data:', error);
         }
@@ -42,11 +39,8 @@ const TemplateAnalytics = () => {
     const fetchTemplates = async (type) => {
         try {
             setLoading(true);
-            const token = localStorage.getItem('token');
-            const { data } = await axios.get(`${API_URL}/template-performance/templates/${type}`, {
-                headers: { Authorization: `Bearer ${token}` }
-            });
-            setTemplates(data);
+            const templatesRes = await axios.get(`/template-performance/templates/${type}`);
+            setTemplates(templatesRes.data);
         } catch (error) {
             console.error('Error fetching templates:', error);
         } finally {
@@ -56,10 +50,7 @@ const TemplateAnalytics = () => {
 
     const handleRecalculate = async () => {
         try {
-            const token = localStorage.getItem('token');
-            await axios.post(`${API_URL}/template-performance/recalculate/${activeTab}`, {}, {
-                headers: { Authorization: `Bearer ${token}` }
-            });
+            await axios.post(`/template-performance/recalculate/${activeTab}`);
             toast.success('Rankings recalculated!');
             fetchTemplates(activeTab);
         } catch (error) {
@@ -69,10 +60,7 @@ const TemplateAnalytics = () => {
 
     const handleRetire = async (templateId, templateType) => {
         try {
-            const token = localStorage.getItem('token');
-            await axios.put(`${API_URL}/template-performance/retire/${templateId}`, { templateType }, {
-                headers: { Authorization: `Bearer ${token}` }
-            });
+            await axios.post('/template-performance/record-conversion', { templateId, contactId, platform });
             toast.success('Template retired');
             fetchTemplates(activeTab);
         } catch (error) {

@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import axios from 'axios';
+import axios from '../api/axios';
 import { useNavigate } from 'react-router-dom';
 import {
     Bot, Flame, Pause, Play, Hand, MessageSquare,
@@ -16,7 +16,7 @@ const AIControl = () => {
     const [stats, setStats] = useState(null);
     const [selectedConversation, setSelectedConversation] = useState(null);
 
-    const API_URL = import.meta.env.VITE_API_URL ? `${import.meta.env.VITE_API_URL}/api` : 'http://localhost:5001/api';
+
 
     useEffect(() => {
         const token = localStorage.getItem('token');
@@ -54,7 +54,7 @@ const AIControl = () => {
     const handlePause = async (id) => {
         try {
             const token = localStorage.getItem('token');
-            await axios.put(`${API_URL}/ai/pause/${id}`, {}, {
+            await axios.put(`/ai/pause/${id}`, {}, {
                 headers: { Authorization: `Bearer ${token}` }
             });
             toast.success('Conversation paused');
@@ -67,7 +67,7 @@ const AIControl = () => {
     const handleResume = async (id) => {
         try {
             const token = localStorage.getItem('token');
-            await axios.put(`${API_URL}/ai/resume/${id}`, {}, {
+            await axios.put(`/ai/resume/${id}`, {}, {
                 headers: { Authorization: `Bearer ${token}` }
             });
             toast.success('Conversation resumed');
@@ -80,7 +80,7 @@ const AIControl = () => {
     const handleSwitchToManual = async (id) => {
         try {
             const token = localStorage.getItem('token');
-            await axios.put(`${API_URL}/ai/manual/${id}`, {}, {
+            await axios.put(`/ai/manual/${id}`, {}, {
                 headers: { Authorization: `Bearer ${token}` }
             });
             toast.success('Switched to manual mode');
@@ -93,7 +93,7 @@ const AIControl = () => {
     const viewConversation = async (id) => {
         try {
             const token = localStorage.getItem('token');
-            const { data } = await axios.get(`${API_URL}/ai/conversation/${id}`, {
+            const { data } = await axios.get(`/ai/conversation/${id}`, {
                 headers: { Authorization: `Bearer ${token}` }
             });
             setSelectedConversation(data);
