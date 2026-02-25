@@ -27,7 +27,7 @@ const PitchGenerator = () => {
     const [generatedPitches, setGeneratedPitches] = useState(null);
     const [copiedPitch, setCopiedPitch] = useState(null);
 
-    const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5001/api';
+    const API_URL = import.meta.env.VITE_API_URL ? `${import.meta.env.VITE_API_URL}/api` : 'http://localhost:5001/api';
 
     useEffect(() => {
         const token = localStorage.getItem('token');

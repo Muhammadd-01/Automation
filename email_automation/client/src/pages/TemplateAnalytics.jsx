@@ -15,7 +15,7 @@ const TemplateAnalytics = () => {
     const [dashboardData, setDashboardData] = useState(null);
     const [templates, setTemplates] = useState([]);
 
-    const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5001/api';
+    const API_URL = import.meta.env.VITE_API_URL ? `${import.meta.env.VITE_API_URL}/api` : 'http://localhost:5001/api';
 
     useEffect(() => {
         const token = localStorage.getItem('token');
@@ -232,8 +232,8 @@ const TemplateAnalytics = () => {
                             key={tab}
                             onClick={() => setActiveTab(tab)}
                             className={`px-4 py-2 rounded-lg capitalize transition-colors ${activeTab === tab
-                                    ? 'bg-purple-600 text-white'
-                                    : 'bg-white/10 hover:bg-white/20'
+                                ? 'bg-purple-600 text-white'
+                                : 'bg-white/10 hover:bg-white/20'
                                 }`}
                         >
                             {tab}

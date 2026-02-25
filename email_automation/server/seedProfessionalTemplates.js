@@ -211,17 +211,20 @@ const emailWrapper = (content) => `
 // Generate service-specific email
 const generateEmail = (service) => {
     return emailWrapper(`
+        <div style="margin-bottom: 24px;">
+            <span style="background: #e0f2fe; color: #0369a1; padding: 4px 12px; border-radius: 9999px; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;">Exclusive Proposal</span>
+        </div>
         <h2>${service.tagline}</h2>
-        <p class="subtitle">${service.emoji} Expert ${service.name} by NexoVate Digital</p>
+        <p class="subtitle">${service.emoji} Strategic ${service.name} for {businessName}</p>
 
         <p>Hi <strong>{name}</strong>,</p>
 
-        <p>${service.hook}</p>
+        <p>I was recently analyzing the digital footprint of <strong>{businessName}</strong>, and I couldn't help but see the massive potential for growth in your current niche. ${service.hook}</p>
 
-        <p>At <strong>NexoVate Digital</strong>, we have helped dozens of ambitious businesses transform their digital presence. Our <strong>${service.name}</strong> solutions are designed to deliver measurable results while keeping your investment optimized.</p>
+        <p>At <strong>NexoVate Digital</strong>, we don't just provide services; we engineer growth. Our specialized <strong>${service.name}</strong> solutions for {businessName} are designed to solve the exact bottlenecks holding back similar high-growth companies.</p>
 
         <div class="benefits">
-            <p style="margin-top:0; font-weight: 700; color: #0f172a;">What We Deliver:</p>
+            <p style="margin-top:0; font-weight: 700; color: #0f172a;">How we will elevate {businessName}:</p>
             <ul>
                 ${service.benefits.map(b => `<li>${b}</li>`).join('\n                ')}
             </ul>
@@ -231,74 +234,74 @@ const generateEmail = (service) => {
             <tr>
                 <td align="center" style="background: #f8fafc; border-radius: 8px; padding: 16px; width: 33%;">
                     <div style="font-size: 24px; font-weight: 800; color: #4f46e5;">50+</div>
-                    <div style="font-size: 11px; color: #94a3b8; text-transform: uppercase;">Projects Delivered</div>
+                    <div style="font-size: 11px; color: #94a3b8; text-transform: uppercase;">Global Successes</div>
                 </td>
                 <td width="8"></td>
                 <td align="center" style="background: #f8fafc; border-radius: 8px; padding: 16px; width: 33%;">
                     <div style="font-size: 24px; font-weight: 800; color: #4f46e5;">98%</div>
-                    <div style="font-size: 11px; color: #94a3b8; text-transform: uppercase;">Client Satisfaction</div>
+                    <div style="font-size: 11px; color: #94a3b8; text-transform: uppercase;">Retention Rate</div>
                 </td>
                 <td width="8"></td>
                 <td align="center" style="background: #f8fafc; border-radius: 8px; padding: 16px; width: 33%;">
-                    <div style="font-size: 24px; font-weight: 800; color: #4f46e5;">24/7</div>
-                    <div style="font-size: 11px; color: #94a3b8; text-transform: uppercase;">Support Available</div>
+                    <div style="font-size: 24px; font-weight: 800; color: #4f46e5;">ROI</div>
+                    <div style="font-size: 11px; color: #94a3b8; text-transform: uppercase;">Focused Strategy</div>
                 </td>
             </tr>
         </table>
 
-        <p>Would love to share some specific ideas tailored for your business. Are you open to a quick 5-minute chat this week? No pressure — just a friendly exploration of value.</p>
+        <p>I've put together a few specific concepts for <strong>{businessName}</strong> that I'd love to walk you through. Are you open to a brief 5-minute conversation this Thursday or Friday? No sales pitch—just pure value strategy.</p>
 
         <div class="cta-container">
-            <a href="${contactInfo.website}" class="cta-button">View Our Portfolio →</a>
+            <a href="${contactInfo.website}" class="cta-button">View our case studies for {businessName} →</a>
         </div>
 
-        <p>Looking forward to connecting,</p>
-        <p><strong>The NexoVate Team</strong><br>
-        <span style="font-size: 14px; color: #64748b;">Excellence in Digital Innovation</span></p>
+        <p>To your continued success,</p>
+        <p><strong>The NexoVate Strategy Team</strong><br>
+        <span style="font-size: 14px; color: #64748b;">NexoVate Digital • Engineering Elite Digital Experiences</span></p>
     `);
 };
 
 // Generate GENERAL all-services email
 const generateGeneralEmail = () => {
     return emailWrapper(`
-        <h2>Your Complete Digital Partner</h2>
-        <p class="subtitle">🚀 Full-Service Digital Agency — One Team, Every Solution</p>
+        <div style="margin-bottom: 24px;">
+            <span style="background: #fef3c7; color: #92400e; padding: 4px 12px; border-radius: 9999px; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;">360° Digital Transformation</span>
+        </div>
+        <h2>The Complete Digital Engine for {businessName}</h2>
+        <p class="subtitle">🚀 Scaling {businessName} with World-Class Engineering & Design</p>
 
         <p>Hi <strong>{name}</strong>,</p>
 
-        <p>In today's digital-first world, your business needs more than one solution — it needs a <strong>complete digital ecosystem</strong>. That is exactly what NexoVate Digital provides.</p>
+        <p>Great businesses aren't built on single services—they're built on integrated ecosystems. At <strong>NexoVate Digital</strong>, we provide the full-stack infrastructure that <strong>{businessName}</strong> needs to dominate its market.</p>
 
-        <p>We are a full-service digital innovation agency that handles <strong>everything</strong> — from the first pixel to the final deployment, and every marketing campaign in between.</p>
+        <p>We've helped 50+ businesses graduate from "functional" to "flawless" by synchronizing their development, design, and growth marketing into one cohesive strategy.</p>
 
         <hr class="divider">
 
-        <h3 style="color: #0f172a; font-size: 18px;">💻 Development & Engineering</h3>
+        <h3 style="color: #0f172a; font-size: 18px;">💻 Engineering & Scale</h3>
         <div class="benefits">
             <ul>
-                <li><strong>Full-Stack Web Development</strong> — React, Next.js, Angular, Node.js</li>
-                <li><strong>Mobile App Development</strong> — Flutter & React Native (iOS + Android)</li>
-                <li><strong>Custom Software & SaaS</strong> — Laravel, .NET, Python, Node.js</li>
-                <li><strong>Shopify & E-Commerce</strong> — High-converting online stores</li>
-                <li><strong>Website Maintenance</strong> — 24/7 monitoring, updates & security</li>
+                <li><strong>Enterprise Web Assets</strong> — React, Next.js, and High-Conversion Architecture for {businessName}.</li>
+                <li><strong>Native Mobile Apps</strong> — Flutter & React Native solutions to put {businessName} in every pocket.</li>
+                <li><strong>Custom Software & Automation</strong> — Eliminating technical debt and automating {businessName}'s workflows.</li>
+                <li><strong>E-Commerce (Shopify)</strong> — Building stores for {businessName} that don't just look good, but sell.</li>
             </ul>
         </div>
 
-        <h3 style="color: #0f172a; font-size: 18px;">🎨 Design & Creative</h3>
+        <h3 style="color: #0f172a; font-size: 18px;">✨ Brand & User Experience</h3>
         <div class="benefits">
             <ul>
-                <li><strong>UI/UX Design</strong> — Research-backed, conversion-optimized interfaces</li>
-                <li><strong>Brand & Graphic Design</strong> — Logos, identity systems, marketing collateral</li>
-                <li><strong>Photo Editing & Retouching</strong> — Professional product & portrait editing</li>
-                <li><strong>Video Production</strong> — Brand films, Reels/TikTok, motion graphics</li>
+                <li><strong>UI/UX Design</strong> — Crafting an elite user journey that keeps {businessName}'s customers coming back.</li>
+                <li><strong>Visual Identity</strong> — Logo, branding, and design systems that command authority for {businessName}.</li>
+                <li><strong>Content Production</strong> — Cinematic video and high-fidelity photo editing to tell {businessName}'s story.</li>
             </ul>
         </div>
 
-        <h3 style="color: #0f172a; font-size: 18px;">📈 Marketing & Growth</h3>
+        <h3 style="color: #0f172a; font-size: 18px;">📈 Market Dominance</h3>
         <div class="benefits">
             <ul>
-                <li><strong>SEO Services</strong> — Keyword strategy, backlinks, technical optimization</li>
-                <li><strong>Digital Marketing</strong> — Paid ads, social media, content strategy</li>
-                <li><strong>Email Marketing Automation</strong> — Nurture sequences that convert</li>
+                <li><strong>Aggressive SEO</strong> — Ensuring {businessName} is the first thing customers see on Google.</li>
+                <li><strong>Performance Marketing</strong> — Ad strategies for {businessName} that actually move the needle on ROI.</li>
             </ul>
         </div>
 
@@ -306,39 +309,34 @@ const generateGeneralEmail = () => {
 
         <table width="100%" cellpadding="0" cellspacing="0" style="margin: 28px 0;">
             <tr>
-                <td align="center" style="background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%); border-radius: 12px; padding: 20px; width: 25%;">
+                <td align="center" style="background: linear-gradient(135deg, #0f172a 0%, #334155 100%); border-radius: 12px; padding: 20px; width: 33%;">
                     <div style="font-size: 28px; font-weight: 800; color: #fff;">50+</div>
-                    <div style="font-size: 11px; color: rgba(255,255,255,0.8); text-transform: uppercase;">Projects</div>
+                    <div style="font-size: 11px; color: rgba(255,255,255,0.7); text-transform: uppercase;">Partners</div>
                 </td>
-                <td width="8"></td>
-                <td align="center" style="background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%); border-radius: 12px; padding: 20px; width: 25%;">
+                <td width="10"></td>
+                <td align="center" style="background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%); border-radius: 12px; padding: 20px; width: 33%;">
                     <div style="font-size: 28px; font-weight: 800; color: #fff;">11+</div>
-                    <div style="font-size: 11px; color: rgba(255,255,255,0.8); text-transform: uppercase;">Services</div>
+                    <div style="font-size: 11px; color: rgba(255,255,255,0.8); text-transform: uppercase;">Disciplines</div>
                 </td>
-                <td width="8"></td>
-                <td align="center" style="background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%); border-radius: 12px; padding: 20px; width: 25%;">
-                    <div style="font-size: 28px; font-weight: 800; color: #fff;">98%</div>
-                    <div style="font-size: 11px; color: rgba(255,255,255,0.8); text-transform: uppercase;">Satisfaction</div>
-                </td>
-                <td width="8"></td>
-                <td align="center" style="background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%); border-radius: 12px; padding: 20px; width: 25%;">
+                <td width="10"></td>
+                <td align="center" style="background: linear-gradient(135deg, #0f172a 0%, #334155 100%); border-radius: 12px; padding: 20px; width: 33%;">
                     <div style="font-size: 28px; font-weight: 800; color: #fff;">24/7</div>
-                    <div style="font-size: 11px; color: rgba(255,255,255,0.8); text-transform: uppercase;">Support</div>
+                    <div style="font-size: 11px; color: rgba(255,255,255,0.7); text-transform: uppercase;">Support</div>
                 </td>
             </tr>
         </table>
 
-        <p><strong>Why choose us?</strong> Because we are not just freelancers — we are your long-term digital partner. One team, one vision, zero coordination headaches.</p>
+        <p><strong>Why {businessName} + NexoVate?</strong> Because you deserve a partner who cares about your bottom line as much as you do. One team, one vision, zero friction.</p>
 
         <div class="cta-container">
-            <a href="${contactInfo.website}" class="cta-button">Explore All Services →</a>
+            <a href="${contactInfo.website}" class="cta-button">Explore the Full Ecosystem for {businessName} →</a>
         </div>
 
-        <p>I would love to learn about the challenges you are facing and show you exactly how we can help. Open to a quick call?</p>
+        <p>I'd love to hear about your goals for this year and share how we can accelerate your progress. Would you be open to a quick call?</p>
 
         <p>To your success,</p>
-        <p><strong>The NexoVate Team</strong><br>
-        <span style="font-size: 14px; color: #64748b;">Your Complete Digital Partner</span></p>
+        <p><strong>The NexoVate Executive Team</strong><br>
+        <span style="font-size: 14px; color: #64748b;">NexoVate Digital • Your Partner in Digital Excellence</span></p>
     `);
 };
 
@@ -347,84 +345,68 @@ const generateGeneralEmail = () => {
 // WHATSAPP TEMPLATES
 // ═══════════════════════════════════════════
 
+// Generate service-specific WhatsApp
 const generateWhatsApp = (service) => {
-    return `Hi {name}! 👋
+    return `Hi {name}! 👋 Ready to level up *{businessName}*?
 
-I came across your business and I am genuinely impressed by the work you are doing. 🚀
+I was just looking at what you're doing with *{businessName}* and I'm seriously impressed. 🚀
 
-I am from *NexoVate Digital* — a premium digital agency. We specialize in *${service.name}* and I think we could help you scale even faster.
+I'm from *NexoVate Digital*. We've been helping companies like yours crush their goals through elite *${service.name}*.
 
 ${service.emoji} *${service.tagline}*
 
-Here is what we deliver:
+Here's how we'll help *{businessName}* win:
 ${service.benefits.map(b => `✅ ${b}`).join('\n')}
 
-🔗 See our work: ${contactInfo.website}
-📧 Email: ${contactInfo.email}
-📸 Instagram: ${contactInfo.instagram}
-👍 Facebook: facebook.com/${contactInfo.facebook}
+🔗 Your custom roadmap: ${contactInfo.website}
+📸 IG: ${contactInfo.instagram}
 
-Would you be open to a quick 2-minute chat? No pressure at all!
+Are you open to a quick 2-minute chat about scaling *{businessName}*? No pressure, just value.
 
 Best,
 *NexoVate Digital* 💎`;
 };
 
 const generateGeneralWhatsApp = () => {
-    return `Hi {name}! 👋
+    return `Hi {name}! 👋 Quick question for *{businessName}*...
 
-I am reaching out from *NexoVate Digital* — a full-service digital agency that handles everything from development to marketing. 🚀
+I'm from *NexoVate Digital* — we're a high-end digital agency that handles everything from code to creative. 🚀
 
-Here is what we offer:
+We've helped 50+ brands like *{businessName}* scale using our 360° approach:
 
-💻 *Development:*
-• Web Development (React, Next.js, Angular)
-• Mobile Apps (Flutter, React Native)
-• Custom Software & SaaS
-• Shopify E-Commerce Stores
+💻 *Development:* Web, Mobile, Custom SaaS, Shopify
+🎨 *Design:* UI/UX, Branding, Video/Photo Production
+📈 *Growth:* Elite SEO & Performance Marketing Ads
 
-🎨 *Design:*
-• UI/UX Design
-• Brand & Graphic Design
-• Video Production
-• Photo Editing
+We deliver the quality of a top-tier firm at a fraction of the cost. 💎
 
-📈 *Marketing:*
-• SEO Services
-• Digital Marketing & Ads
-• Email Automation
+🔗 Portfolio & Case Studies: ${contactInfo.website}
+📸 Follow our journey: ${contactInfo.instagram}
 
-We deliver premium quality at competitive rates — trusted by 50+ businesses globally. 💎
-
-🔗 Portfolio: ${contactInfo.website}
-📧 Email: ${contactInfo.email}
-📸 Instagram: ${contactInfo.instagram}
-👍 Facebook: facebook.com/${contactInfo.facebook}
-
-Would you like to see how we can help your business grow? Let's chat! 🤝
+Want to see exactly how we can accelerate *{businessName}* this month? Let's talk! 🤝
 
 *NexoVate Digital*
-Your Complete Digital Partner`;
+Engineering Growth for {businessName}`;
 };
-
 
 // ═══════════════════════════════════════════
 // INSTAGRAM TEMPLATES
 // ═══════════════════════════════════════════
 
+// Generate service-specific Instagram
 const generateInstagram = (service) => {
-    return `Hey {name}! 👋 Love what you are building! 🔥
+    return `Hey {name}! 👋 Been following **{businessName}** for a bit — love the energy you're bringing! 🔥
 
-I am with NexoVate Digital — we specialize in **${service.name}** and I think we could really amplify your brand.
+I'm with **NexoVate Digital**. We specialize in high-end **${service.name}** and I truly believe we could amplify the impact of **{businessName}** significantly.
 
 ${service.emoji} **${service.tagline}**
 
-What we deliver:
+How we elevate brands like yours:
 ${service.benefits.map(b => `→ ${b}`).join('\n')}
 
-See our portfolio: ${contactInfo.website} 🔗
+Check our recent work: ${contactInfo.website} 🔗
 
-Mind if I send over a quick custom proposal? We have helped 50+ brands level up their digital game. 💎
+Mind if I send over a quick audit I did for **{businessName}**? We've helped 50+ brands reach the top 1%. 💎
 
 Cheers,
 **NexoVate Digital**
@@ -432,24 +414,23 @@ Cheers,
 };
 
 const generateGeneralInstagram = () => {
-    return `Hey {name}! 👋
+    return `Hey {name}! 👋 **{businessName}** is looking sharp! 🚀
 
-I am from **NexoVate Digital** — a full-service digital agency. We do it ALL:
+I'm from **NexoVate Digital** — your one-stop shop for everything digital. We empower brands like **{businessName}** with:
 
-💻 Web & Mobile Development
-🎨 UI/UX & Graphic Design
-📈 SEO & Digital Marketing
-🎬 Video & Photo Production
-🛒 Shopify & E-Commerce
+💻 Elite Web & Mobile Engineering
+🎨 World-Class UI/UX & Design
+📈 Aggressive SEO & Growth Marketing
+🎬 Premium Content Production
 
 50+ projects delivered | 98% satisfaction rate 💎
 
-🔗 ${contactInfo.website}
-📸 ${contactInfo.instagram}
+🔗 See the results: ${contactInfo.website}
+📸 Join us: ${contactInfo.instagram}
 
-Would love to help you scale! Open to a quick chat? 🚀
+Would love to help **{businessName}** dominate this quarter. Open to a quick chat? 🚀
 
-**NexoVate Digital** — Your Complete Digital Partner`;
+**NexoVate Digital** — Scaling {businessName} to the Moon`;
 };
 
 

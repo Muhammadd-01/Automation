@@ -58,13 +58,15 @@ const LeadDiscovery = () => {
         'Rome, Italy', 'Milan, Italy', 'Karachi, Pakistan', 'Lahore, Pakistan', 'Islamabad, Pakistan'
     ];
 
+    const API_URL = import.meta.env.VITE_API_URL ? `${import.meta.env.VITE_API_URL}/api` : 'http://localhost:5001/api';
+
     useEffect(() => {
         fetchHistory();
     }, []);
 
     const fetchHistory = async () => {
         try {
-            const res = await axios.get('http://localhost:5001/api/discovery/history', {
+            const res = await axios.get(`${API_URL}/discovery/history`, {
                 headers: { Authorization: `Bearer ${localStorage.getItem('token')}` }
             });
             setHistory(res.data);
@@ -78,7 +80,7 @@ const LeadDiscovery = () => {
 
         const deleteToast = toast.loading('Deleting search session...');
         try {
-            await axios.delete(`http://localhost:5001/api/discovery/history/${sessionId}`, {
+            await axios.delete(`${API_URL}/discovery/history/${sessionId}`, {
                 headers: { Authorization: `Bearer ${localStorage.getItem('token')}` }
             });
             toast.success('Search session deleted', { id: deleteToast });
@@ -97,7 +99,7 @@ const LeadDiscovery = () => {
         if (!sessionId) return;
         setLoading(true);
         try {
-            const res = await axios.get(`http://localhost:5001/api/discovery/leads?sessionId=${sessionId}`, {
+            const res = await axios.get(`${API_URL}/discovery/leads?sessionId=${sessionId}`, {
                 headers: { Authorization: `Bearer ${localStorage.getItem('token')}` }
             });
             setLeads(res.data);
@@ -117,7 +119,7 @@ const LeadDiscovery = () => {
         const searchToast = toast.loading(`Searching for ${searchParams.niche} in ${searchParams.location}...`);
 
         try {
-            const res = await axios.post('http://localhost:5001/api/discovery/search', searchParams, {
+            const res = await axios.post(`${API_URL}/discovery/search`, searchParams, {
                 headers: { Authorization: `Bearer ${localStorage.getItem('token')}` }
             });
 
@@ -143,7 +145,7 @@ const LeadDiscovery = () => {
         setModalMode(mode);
 
         try {
-            const res = await axios.get(`http://localhost:5001/api/discovery/report/${lead.reportPath.split('/').pop()}`, {
+            const res = await axios.get(`${API_URL}/discovery/report/${lead.reportPath.split('/').pop()}`, {
                 headers: { Authorization: `Bearer ${localStorage.getItem('token')}` }
             });
             setSelectedReport({ content: res.data, filename: lead.reportPath });
@@ -166,7 +168,7 @@ const LeadDiscovery = () => {
 
     const handleExport = async () => {
         try {
-            const res = await axios.get('http://localhost:5001/api/discovery/export', {
+            const res = await axios.get(`${API_URL}/discovery/export`, {
                 headers: { Authorization: `Bearer ${localStorage.getItem('token')}` },
                 responseType: 'blob'
             });
@@ -180,7 +182,7 @@ const LeadDiscovery = () => {
 
     const handleDownloadReport = async (filename) => {
         try {
-            const res = await axios.get(`http://localhost:5001/api/discovery/report/${filename.split('/').pop()}?download=true`, {
+            const res = await axios.get(`${API_URL}/discovery/report/${filename.split('/').pop()}?download=true`, {
                 headers: { Authorization: `Bearer ${localStorage.getItem('token')}` },
                 responseType: 'blob'
             });

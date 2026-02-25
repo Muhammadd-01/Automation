@@ -16,7 +16,7 @@ const AIControl = () => {
     const [stats, setStats] = useState(null);
     const [selectedConversation, setSelectedConversation] = useState(null);
 
-    const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5001/api';
+    const API_URL = import.meta.env.VITE_API_URL ? `${import.meta.env.VITE_API_URL}/api` : 'http://localhost:5001/api';
 
     useEffect(() => {
         const token = localStorage.getItem('token');
@@ -300,8 +300,8 @@ const AIControl = () => {
                                         <div
                                             key={i}
                                             className={`p-3 rounded-lg ${msg.role === 'client'
-                                                    ? 'bg-gray-700 ml-0 mr-8'
-                                                    : 'bg-green-600/20 ml-8 mr-0'
+                                                ? 'bg-gray-700 ml-0 mr-8'
+                                                : 'bg-green-600/20 ml-8 mr-0'
                                                 }`}
                                         >
                                             <div className="flex items-center gap-2 mb-1">
