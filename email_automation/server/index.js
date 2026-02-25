@@ -112,14 +112,27 @@ app.use('/api/template-performance', require('./routes/templatePerformanceRoutes
 app.use('/api/discovery', require('./routes/discoveryRoutes'));
 app.use('/api/automation', require('./routes/automationRoutes'));
 
-// Start Scheduler
-runScheduler();
-runWhatsAppScheduler();
-runInstagramScheduler();
-runReportScheduler();
+// Start Server
+const PORT = process.env.PORT || 7860;
 
-const PORT = process.env.PORT || 5001;
+app.listen(PORT, async () => {
+    console.log(`🚀 Server running on port ${PORT}`);
 
-app.listen(PORT, () => {
-    console.log(`Server running on port ${PORT} `);
+    // Background Initialization
+    console.log('⚡ Starting background services...');
+
+    try {
+        await initializeApp();
+
+        // Start Schedulers with slight delays to prevent CPU spike
+        setTimeout(() => runScheduler(), 5000);
+        setTimeout(() => runWhatsAppScheduler(), 10000);
+        setTimeout(() => runInstagramScheduler(), 15000);
+        setTimeout(() => runReportScheduler(), 20000);
+
+        console.log('✅ All background services scheduled');
+    } catch (error) {
+        console.error('❌ Background Initialization Error:', error);
+        // We don't exit here so the server stays alive for Hugging Face health checks
+    }
 });
