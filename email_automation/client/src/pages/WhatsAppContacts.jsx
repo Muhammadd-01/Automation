@@ -46,7 +46,7 @@ const WhatsAppContacts = () => {
 
             setContacts(contactsRes.data);
 
-            const uniqueCats = [...new Set(templatesRes.data.map(c => c.category))];
+            const uniqueCats = [...new Set((templatesRes.data || []).map(c => c.category))];
             const formattedCats = uniqueCats.map(cat => ({
                 id: cat,
                 label: cat.split('_').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ')
@@ -593,7 +593,7 @@ const WhatsAppContacts = () => {
                                                 ) : (
                                                     <div className="flex flex-wrap gap-2">
                                                         {contact.sentServices && contact.sentServices.length > 0 ? (
-                                                            contact.sentServices.map((srv, idx) => (
+                                                            contact.sentServices?.map((srv, idx) => (
                                                                 <span key={idx} className="bg-green-100 text-green-700 text-xs font-bold px-3 py-1.5 rounded-full capitalize">
                                                                     {srv.replace('_', ' ')}
                                                                 </span>

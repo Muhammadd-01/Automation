@@ -260,31 +260,34 @@ const Settings = () => {
                         </div>
 
                         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                            {['email', 'whatsapp', 'instagram'].map(platform => (
-                                <div key={platform} className="bg-slate-50 p-4 rounded-xl border border-slate-100">
-                                    <p className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">{platform}</p>
-                                    <div className="flex justify-between items-end">
-                                        <div>
-                                            <p className="text-2xl font-black text-slate-800">{latestReport[platform].sent}</p>
-                                            <p className="text-[10px] text-slate-500 font-medium uppercase">Sent Items</p>
+                            {['email', 'whatsapp', 'instagram'].map(platform => {
+                                const data = latestReport[platform] || { sent: 0, replied: 0, seen: 0, ignored: 0 };
+                                return (
+                                    <div key={platform} className="bg-slate-50 p-4 rounded-xl border border-slate-100">
+                                        <p className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">{platform}</p>
+                                        <div className="flex justify-between items-end">
+                                            <div>
+                                                <p className="text-2xl font-black text-slate-800">{data.sent}</p>
+                                                <p className="text-[10px] text-slate-500 font-medium uppercase">Sent Items</p>
+                                            </div>
+                                            <div className="text-right text-green-600">
+                                                <p className="text-lg font-bold">+{data.replied}</p>
+                                                <p className="text-[10px] font-medium uppercase opacity-75">Replies</p>
+                                            </div>
                                         </div>
-                                        <div className="text-right text-green-600">
-                                            <p className="text-lg font-bold">+{latestReport[platform].replied}</p>
-                                            <p className="text-[10px] font-medium uppercase opacity-75">Replies</p>
+                                        <div className="mt-4 h-1.5 bg-slate-200 rounded-full overflow-hidden">
+                                            <div
+                                                className="h-full bg-blue-500 transition-all duration-1000"
+                                                style={{ width: `${data.sent > 0 ? (data.replied / data.sent * 100) : 0}%` }}
+                                            ></div>
+                                        </div>
+                                        <div className="flex justify-between mt-2 text-[10px] text-slate-400 font-bold uppercase">
+                                            <span>Seen: {data.seen}</span>
+                                            <span>Ignored: {data.ignored}</span>
                                         </div>
                                     </div>
-                                    <div className="mt-4 h-1.5 bg-slate-200 rounded-full overflow-hidden">
-                                        <div
-                                            className="h-full bg-blue-500 transition-all duration-1000"
-                                            style={{ width: `${latestReport[platform].sent > 0 ? (latestReport[platform].replied / latestReport[platform].sent * 100) : 0}%` }}
-                                        ></div>
-                                    </div>
-                                    <div className="flex justify-between mt-2 text-[10px] text-slate-400 font-bold uppercase">
-                                        <span>Seen: {latestReport[platform].seen}</span>
-                                        <span>Ignored: {latestReport[platform].ignored}</span>
-                                    </div>
-                                </div>
-                            ))}
+                                );
+                            })}
                         </div>
                     </div>
                 )}

@@ -42,7 +42,7 @@ const Users = () => {
             setUsers(usersRes.data);
 
             // Extract unique categories from campaigns
-            const uniqueCats = [...new Set(campaignsRes.data.map(c => c.category))];
+            const uniqueCats = [...new Set((campaignsRes.data || []).map(c => c.category))];
             const formattedCats = uniqueCats.map(cat => ({
                 id: cat,
                 label: cat.split('_').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ')
@@ -552,7 +552,7 @@ const Users = () => {
                                                 ) : (
                                                     <div className="flex flex-wrap gap-2">
                                                         {user.sentServices && user.sentServices.length > 0 ? (
-                                                            user.sentServices.map((srv, idx) => (
+                                                            user.sentServices?.map((srv, idx) => (
                                                                 <span key={idx} className="bg-blue-100 text-blue-700 text-xs font-bold px-3 py-1.5 rounded-full capitalize">
                                                                     {srv.replace('_', ' ')}
                                                                 </span>

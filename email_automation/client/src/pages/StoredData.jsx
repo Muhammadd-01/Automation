@@ -27,7 +27,7 @@ const StoredData = () => {
     };
 
     const handleExport = () => {
-        const exportData = users.map(user => ({
+        const exportData = (users || []).map(user => ({
             'Full Name': user.name,
             'Email Address': user.email,
             'Business Name': user.businessName || 'N/A',
@@ -115,7 +115,7 @@ const StoredData = () => {
                                         <td className="px-6 py-4">
                                             <div className="flex flex-col gap-1">
                                                 {user.historyDetails && user.historyDetails.length > 0 ? (
-                                                    user.historyDetails.map((h, i) => (
+                                                    user.historyDetails?.map((h, i) => (
                                                         <span key={i} className="text-xs text-slate-600 bg-slate-50 px-2 py-1 rounded border border-slate-100 flex justify-between w-full md:w-48">
                                                             <span className="font-semibold capitalize">{h.service.replace(/_/g, ' ')}</span>
                                                             <span className="text-slate-400 ml-2">
@@ -125,7 +125,7 @@ const StoredData = () => {
                                                     ))
                                                 ) : user.sentServices && user.sentServices.length > 0 ? (
                                                     // Fallback for old data without history timestamps
-                                                    user.sentServices.map((srv, i) => (
+                                                    user.sentServices?.map((srv, i) => (
                                                         <span key={i} className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-blue-50 text-blue-700 capitalize border border-blue-100 w-fit">
                                                             {srv.replace(/_/g, ' ')}
                                                         </span>

@@ -282,7 +282,7 @@ const Dashboard = () => {
                         Email Distribution
                     </h3>
                     <div className="grid grid-cols-1 gap-4">
-                        {analytics.categoryBreakdown.map((cat, idx) => {
+                        {analytics.categoryBreakdown?.map((cat, idx) => {
                             const percentage = analytics.emailContacts > 0 ? ((cat.count / analytics.emailContacts) * 100).toFixed(1) : 0;
                             return (
                                 <div key={idx} className="bg-slate-50 p-4 rounded-xl border border-slate-100">
@@ -384,7 +384,7 @@ const Dashboard = () => {
                         Recent Activity
                     </h3>
                     <div className="space-y-3">
-                        {analytics.recentActivity.slice(0, 8).map((log, idx) => (
+                        {analytics.recentActivity?.slice(0, 8).map((log, idx) => (
                             <div key={idx} className="flex items-center gap-4 p-3 bg-slate-50 rounded-xl hover:bg-slate-100 transition-colors">
                                 <div className={`p-2 rounded-lg shrink-0 ${log.type === 'whatsapp' ? 'bg-green-100 text-green-600' :
                                     log.type === 'instagram' ? 'bg-pink-100 text-pink-600' :

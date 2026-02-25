@@ -137,19 +137,19 @@ const TemplateAnalytics = () => {
                             </div>
                             <div className="grid grid-cols-4 gap-2 text-center">
                                 <div>
-                                    <p className="text-2xl font-bold text-green-400">{dashboardData.whatsapp.best}</p>
+                                    <p className="text-2xl font-bold text-green-400">{(dashboardData?.whatsapp || {}).best || 0}</p>
                                     <p className="text-xs text-gray-400">Best</p>
                                 </div>
                                 <div>
-                                    <p className="text-2xl font-bold text-blue-400">{dashboardData.whatsapp.medium}</p>
+                                    <p className="text-2xl font-bold text-blue-400">{(dashboardData?.whatsapp || {}).medium || 0}</p>
                                     <p className="text-xs text-gray-400">Medium</p>
                                 </div>
                                 <div>
-                                    <p className="text-2xl font-bold text-gray-400">{dashboardData.whatsapp.normal}</p>
+                                    <p className="text-2xl font-bold text-gray-400">{(dashboardData?.whatsapp || {}).normal || 0}</p>
                                     <p className="text-xs text-gray-400">Normal</p>
                                 </div>
                                 <div>
-                                    <p className="text-2xl font-bold text-red-400">{dashboardData.whatsapp.retired}</p>
+                                    <p className="text-2xl font-bold text-red-400">{(dashboardData?.whatsapp || {}).retired || 0}</p>
                                     <p className="text-xs text-gray-400">Retired</p>
                                 </div>
                             </div>
@@ -165,19 +165,19 @@ const TemplateAnalytics = () => {
                             </div>
                             <div className="grid grid-cols-4 gap-2 text-center">
                                 <div>
-                                    <p className="text-2xl font-bold text-green-400">{dashboardData.instagram.best}</p>
+                                    <p className="text-2xl font-bold text-green-400">{(dashboardData?.instagram || {}).best || 0}</p>
                                     <p className="text-xs text-gray-400">Best</p>
                                 </div>
                                 <div>
-                                    <p className="text-2xl font-bold text-blue-400">{dashboardData.instagram.medium}</p>
+                                    <p className="text-2xl font-bold text-blue-400">{(dashboardData?.instagram || {}).medium || 0}</p>
                                     <p className="text-xs text-gray-400">Medium</p>
                                 </div>
                                 <div>
-                                    <p className="text-2xl font-bold text-gray-400">{dashboardData.instagram.normal}</p>
+                                    <p className="text-2xl font-bold text-gray-400">{(dashboardData?.instagram || {}).normal || 0}</p>
                                     <p className="text-xs text-gray-400">Normal</p>
                                 </div>
                                 <div>
-                                    <p className="text-2xl font-bold text-red-400">{dashboardData.instagram.retired}</p>
+                                    <p className="text-2xl font-bold text-red-400">{(dashboardData?.instagram || {}).retired || 0}</p>
                                     <p className="text-xs text-gray-400">Retired</p>
                                 </div>
                             </div>
@@ -193,19 +193,19 @@ const TemplateAnalytics = () => {
                             </div>
                             <div className="grid grid-cols-4 gap-2 text-center">
                                 <div>
-                                    <p className="text-2xl font-bold text-green-400">{dashboardData.email.best}</p>
+                                    <p className="text-2xl font-bold text-green-400">{(dashboardData?.email || {}).best || 0}</p>
                                     <p className="text-xs text-gray-400">Best</p>
                                 </div>
                                 <div>
-                                    <p className="text-2xl font-bold text-blue-400">{dashboardData.email.medium}</p>
+                                    <p className="text-2xl font-bold text-blue-400">{(dashboardData?.email || {}).medium || 0}</p>
                                     <p className="text-xs text-gray-400">Medium</p>
                                 </div>
                                 <div>
-                                    <p className="text-2xl font-bold text-gray-400">{dashboardData.email.normal}</p>
+                                    <p className="text-2xl font-bold text-gray-400">{(dashboardData?.email || {}).normal || 0}</p>
                                     <p className="text-xs text-gray-400">Normal</p>
                                 </div>
                                 <div>
-                                    <p className="text-2xl font-bold text-red-400">{dashboardData.email.retired}</p>
+                                    <p className="text-2xl font-bold text-red-400">{(dashboardData?.email || {}).retired || 0}</p>
                                     <p className="text-xs text-gray-400">Retired</p>
                                 </div>
                             </div>
