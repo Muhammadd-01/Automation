@@ -242,17 +242,32 @@ router.post("/send-single", requireAdmin, async (req, res) => {
             }
         }
 
+        // Personalize (try to find contact data)
+        let contactData = { email: to };
+        try {
+            const contactSnap = await db.collection("contacts").where("email", "==", to).limit(1).get();
+            if (!contactSnap.empty) {
+                contactData = { id: contactSnap.docs[0].id, ...contactSnap.docs[0].data() };
+            }
+        } catch (err) {
+            console.warn("[Email Single] Could not fetch contact data for personalization:", err.message);
+        }
+
         const transporter = await getTransporter();
+        const personalSubject = replacePlaceholders(emailSubject, contactData);
+        const personalBody = replacePlaceholders(emailBody, { ...contactData, businessName: contactData.businessName || businessName });
+
         await transporter.sendMail({
             from: `"${businessName || "AutoSuite"}" <${senderEmail}>`,
             to,
-            subject: emailSubject,
-            html: emailBody,
+            subject: personalSubject,
+            html: personalBody,
         });
 
         await db.collection("email_logs").add({
             contactEmail: to,
-            subject: emailSubject,
+            contactName: contactData.name || null,
+            subject: personalSubject,
             status: "sent",
             sentAt: admin.firestore.FieldValue.serverTimestamp(),
             templateId: templateId || null

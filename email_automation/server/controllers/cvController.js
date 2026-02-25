@@ -5,6 +5,7 @@ const { sendWhatsAppMessage, formatPhoneNumber, validatePhoneNumber } = require(
 const CvEmailLog = require('../models/CvEmailLog');
 const CvWhatsAppLog = require('../models/CvWhatsAppLog');
 const SenderProfile = require('../models/SenderProfile');
+const { replacePlaceholders } = require('../utils/templateEngine');
 const fs = require('fs');
 
 // =======================
@@ -138,10 +139,11 @@ exports.sendCvEmail = async (req, res) => {
             // Check for valid email format roughly
             if (!email.includes('@')) continue;
 
-            // Simple replace if they want to use {email} in body
-            const personalizedBody = body.replace(/{email}/g, email); // Limited personalization in bulk mode
+            // Use the advanced TemplateEngine for full personalization support
+            const personalizedBody = replacePlaceholders(body, { email });
+            const personalizedSubject = replacePlaceholders(subject, { email });
 
-            const success = await sendEmail(email, subject, personalizedBody, attachments, senderAuth);
+            const success = await sendEmail(email, personalizedSubject, personalizedBody, attachments, senderAuth);
 
             // Log Result
             await CvEmailLog.create({
@@ -230,7 +232,8 @@ exports.sendCvWhatsApp = async (req, res) => {
                 formattedNumber = '92' + formattedNumber.substring(1);
             }
 
-            const success = await sendWhatsAppMessage('+' + formattedNumber, message, filePath);
+            const personalizedMessage = replacePlaceholders(message, { phone: formattedNumber });
+            const success = await sendWhatsAppMessage('+' + formattedNumber, personalizedMessage, filePath);
 
             await CvWhatsAppLog.create({
                 recipient: number,
@@ -382,8 +385,9 @@ exports.resendEmail = async (req, res) => {
 
         const senderAuth = { user: profile.email, pass: profile.appPassword };
 
-        // Use custom message or default
-        const emailBody = customMessage || 'This is a resend of a previous CV email.';
+        // Use advanced TemplateEngine for resends
+        const emailBody = replacePlaceholders(customMessage || 'This is a resend of a previous CV email.', { email: log.recipient });
+        const emailSubject = replacePlaceholders(log.subject, { email: log.recipient });
 
         // Prepare attachments if CV provided
         const attachments = cvFile ? [{
@@ -393,7 +397,7 @@ exports.resendEmail = async (req, res) => {
 
         const success = await sendEmail(
             log.recipient,
-            log.subject,
+            emailSubject,
             emailBody,
             attachments,
             senderAuth

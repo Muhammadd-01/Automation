@@ -216,11 +216,26 @@ router.post("/send-single", requireAdmin, async (req, res) => {
                 }
             };
         } else {
+            // Tries to find contact for personalization
+            let contactData = { phone: to };
+            try {
+                const contactSnap = await db.collection("whatsapp_contacts")
+                    .where("phone", "==", to)
+                    .limit(1)
+                    .get();
+                if (!contactSnap.empty) {
+                    contactData = { id: contactSnap.docs[0].id, ...contactSnap.docs[0].data() };
+                }
+            } catch (err) {
+                console.warn("[WhatsApp Single] Could not fetch contact data:", err.message);
+            }
+
+            const personalised = replacePlaceholders(message || "", contactData);
             payload = {
                 messaging_product: "whatsapp",
                 to: phone,
                 type: "text",
-                text: { body: message }
+                text: { body: personalised }
             };
         }
 

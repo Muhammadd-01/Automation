@@ -179,6 +179,22 @@ router.post("/send-single", requireAdmin, async (req, res) => {
             if (tmplDoc.exists) finalMessage = message || tmplDoc.data().content;
         }
 
+        // Personalize (try to find contact data)
+        let contactData = { instagramId: igUserId };
+        try {
+            const contactSnap = await db.collection("instagram_contacts")
+                .where("instagramId", "==", igUserId)
+                .limit(1)
+                .get();
+            if (!contactSnap.empty) {
+                contactData = { id: contactSnap.docs[0].id, ...contactSnap.docs[0].data() };
+            }
+        } catch (err) {
+            console.warn("[Instagram Single] Could not fetch contact data:", err.message);
+        }
+
+        const personalised = replacePlaceholders(finalMessage, contactData);
+
         const apiRes = await fetch(
             `https://graph.facebook.com/v18.0/${senderIgId}/messages`,
             {
@@ -189,7 +205,7 @@ router.post("/send-single", requireAdmin, async (req, res) => {
                 },
                 body: JSON.stringify({
                     recipient: { id: igUserId },
-                    message: { text: finalMessage },
+                    message: { text: personalised },
                     messaging_type: "MESSAGE_TAG",
                     tag: "ACCOUNT_UPDATE",
                 }),

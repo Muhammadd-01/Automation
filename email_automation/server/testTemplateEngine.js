@@ -1,24 +1,38 @@
 const { replacePlaceholders } = require('./utils/templateEngine');
 
-const testTemplates = [
-    "Premium Shopify Store Development for {businessName}",
-    "Hi {name}, how is {businessName}?",
-    "Check out {service} at {{ businessName }}",
-    "Missing prefix for {businessName}",
-    "Multiple: {businessName} and {business name} and {bussiness name}"
+const testCases = [
+    {
+        title: "Standard Case (All provided)",
+        text: "Hi {name} from {businessName}! Check out our {service}.",
+        data: { name: "Muhammad", businessName: "NexoVate", category: "web_development" }
+    },
+    {
+        title: "Missing Business Name (Prefix removal)",
+        text: "Premium Web Development for {businessName}",
+        data: { name: "Muhammad", businessName: "" }
+    },
+    {
+        title: "Business Name as 'nothing' (User specific case)",
+        text: "Premium Store Development for {businessName}",
+        data: { name: "Affan", businessName: "nothing" }
+    },
+    {
+        title: "Typo in Placeholder",
+        text: "Hello { bussiness Name }, welcome to {service}.",
+        data: { businessName: "TechCorp", category: "seo" }
+    },
+    {
+        title: "Double Braces",
+        text: "Hey {{ name }}!",
+        data: { name: "Affan" }
+    }
 ];
 
-const testData = [
-    { name: "Muhammadd", businessName: "Nexovate", category: "shopify" },
-    { name: "Ali", businessName: "", category: "web_dev" },
-    { name: "John", category: "seo" } // Missing businessName
-];
-
-testData.forEach((data, i) => {
-    console.log(`--- Test Case ${i + 1} (${data.businessName ? 'With' : 'Without'} Business Name) ---`);
-    testTemplates.forEach(template => {
-        console.log(`Input:  ${template}`);
-        console.log(`Output: ${replacePlaceholders(template, data)}`);
-        console.log('');
-    });
+console.log("=== STARTING TEMPLATE ENGINE TESTS ===\n");
+testCases.forEach((tc, i) => {
+    const result = replacePlaceholders(tc.text, tc.data);
+    console.log(`${i + 1}. ${tc.title}`);
+    console.log(`   IN : ${tc.text}`);
+    console.log(`   OUT: ${result}`);
+    console.log("");
 });
