@@ -2,6 +2,7 @@ const express = require("express");
 const router = express.Router();
 const admin = require("firebase-admin");
 const fetch = require("node-fetch");
+const { replacePlaceholders } = require("../utils/templateEngine");
 
 const db = admin.firestore();
 
@@ -90,9 +91,7 @@ router.post("/send-bulk", requireAdmin, async (req, res) => {
             }
 
             try {
-                const personalised = message
-                    .replace("{name}", contact.name || contact.username || "there")
-                    .replace("{username}", contact.username || "");
+                const personalised = replacePlaceholders(message, contact);
 
                 const apiRes = await fetch(
                     `https://graph.facebook.com/v18.0/${igUserId}/messages`,

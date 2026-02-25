@@ -2,6 +2,7 @@ const express = require("express");
 const router = express.Router();
 const admin = require("firebase-admin");
 const nodemailer = require("nodemailer");
+const { replacePlaceholders } = require("../utils/templateEngine");
 
 const db = admin.firestore();
 
@@ -157,15 +158,8 @@ router.post("/send-bulk", requireAdmin, async (req, res) => {
 
             try {
                 // Personalise
-                const personalBody = emailBody
-                    .replace(/\{name\}/g, contact.name || "there")
-                    .replace(/\{email\}/g, to)
-                    .replace(/\{businessName\}/g, contact.businessName || businessName || "")
-                    .replace(/\{category\}/g, contact.category || "");
-
-                const personalSubject = emailSubject
-                    .replace(/\{name\}/g, contact.name || "there")
-                    .replace(/\{businessName\}/g, contact.businessName || "");
+                const personalBody = replacePlaceholders(emailBody, { ...contact, businessName: contact.businessName || businessName });
+                const personalSubject = replacePlaceholders(emailSubject, contact);
 
                 if (!testMode) {
                     await transporter.sendMail({

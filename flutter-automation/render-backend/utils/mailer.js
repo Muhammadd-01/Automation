@@ -51,12 +51,6 @@ async function sendEmail({ to, subject, html, from, fromName }) {
     }
 }
 
-function replacePlaceholders(content, contact) {
-    return content
-        .replace(/\{name\}/g, contact.name || "There")
-        .replace(/\{email\}/g, contact.email || "")
-        .replace(/\{businessName\}/g, contact.businessName || "your company")
-        .replace(/\{category\}/g, contact.category || "");
-}
+const { replacePlaceholders } = require("./templateEngine");
 
 module.exports = { sendEmail, replacePlaceholders };

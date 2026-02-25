@@ -2,6 +2,7 @@ const express = require("express");
 const router = express.Router();
 const admin = require("firebase-admin");
 const fetch = require("node-fetch");
+const { replacePlaceholders } = require("../utils/templateEngine");
 
 const db = admin.firestore();
 
@@ -105,9 +106,7 @@ router.post("/send-bulk", requireAdmin, async (req, res) => {
                     };
                 } else {
                     // Plain text message (only works for 24h window contacts)
-                    const personalised = (message || "")
-                        .replace("{name}", contact.name || "there")
-                        .replace("{phone}", contact.phone || "");
+                    const personalised = replacePlaceholders(message || "", contact);
                     payload = {
                         messaging_product: "whatsapp",
                         to: phone,
