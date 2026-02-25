@@ -3,6 +3,7 @@ const User = require('../models/User');
 const Campaign = require('../models/Campaign');
 const Log = require('../models/Log');
 const sendEmail = require('../config/email');
+const { replacePlaceholders } = require('../utils/templateEngine');
 
 const checkAndSendEmails = async () => {
     console.log('Running scheduled email check...');
@@ -20,14 +21,10 @@ const checkAndSendEmails = async () => {
                 const campaign = await Campaign.findById(resumedLog.campaignId);
 
                 if (user && campaign) {
-                    let content = campaign.content
-                        .replace(/{name}/g, user.name)
-                        .replace(/{category}/g, user.category)
-                        .replace(/{businessName}/g, user.businessName || '')
-                        .replace(/{bussiness name}/g, user.businessName || '')
-                        .replace(/{business name}/g, user.businessName || '');
+                    let content = replacePlaceholders(campaign.content, user);
+                    let subject = replacePlaceholders(campaign.title, user);
 
-                    const sent = await sendEmail(user.email, campaign.title, content);
+                    const sent = await sendEmail(user.email, subject, content);
                     if (sent) {
                         resumedLog.status = 'sent';
                         resumedLog.sentAt = new Date();
@@ -116,17 +113,13 @@ const checkAndSendEmails = async () => {
                             sentAt: new Date()
                         });
 
-                        let content = campaign.content
-                            .replace(/{name}/g, user.name)
-                            .replace(/{category}/g, user.category)
-                            .replace(/{businessName}/g, user.businessName || '')
-                            .replace(/{bussiness name}/g, user.businessName || '')
-                            .replace(/{business name}/g, user.businessName || '');
+                        let content = replacePlaceholders(campaign.content, user);
+                        let subject = replacePlaceholders(campaign.title, user);
 
-                        console.log(`[Scheduler/Email] Sending "${campaign.title}" to ${user.email}...`);
+                        console.log(`[Scheduler/Email] Sending "${subject}" to ${user.email}...`);
 
                         try {
-                            const sent = await sendEmail(user.email, campaign.title, content);
+                            const sent = await sendEmail(user.email, subject, content);
                             if (sent) {
                                 log.status = 'sent';
                                 log.sentAt = new Date();

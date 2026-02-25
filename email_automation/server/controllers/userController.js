@@ -2,6 +2,7 @@ const User = require('../models/User');
 const Campaign = require('../models/Campaign');
 const sendEmail = require('../config/email');
 const Log = require('../models/Log');
+const { replacePlaceholders } = require('../utils/templateEngine');
 const fs = require('fs');
 const csv = require('csv-parser');
 const XLSX = require('xlsx');
@@ -22,13 +23,11 @@ const processImmediateEmails = async (user) => {
             sentAt: new Date()
         });
 
-        let content = campaign.content
-            .replace(/{name}/g, user.name)
-            .replace(/{category}/g, user.category)
-            .replace(/{businessName}/g, user.businessName || 'your company');
+        const content = replacePlaceholders(campaign.content, user);
+        const subject = replacePlaceholders(campaign.title, user);
 
         try {
-            const sent = await sendEmail(user.email, campaign.title, content);
+            const sent = await sendEmail(user.email, subject, content);
 
             if (sent) {
                 log.status = 'sent';
@@ -309,13 +308,11 @@ exports.resendEmail = async (req, res) => {
             sentAt: new Date()
         });
 
-        let content = campaign.content
-            .replace(/{name}/g, user.name)
-            .replace(/{category}/g, user.category)
-            .replace(/{businessName}/g, user.businessName || 'your company');
+        const content = replacePlaceholders(campaign.content, user);
+        const subject = replacePlaceholders(campaign.title, user);
 
         try {
-            const sent = await sendEmail(user.email, campaign.title, content);
+            const sent = await sendEmail(user.email, subject, content);
 
             if (sent) {
                 log.status = 'sent';

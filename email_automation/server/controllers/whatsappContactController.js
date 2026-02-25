@@ -2,6 +2,7 @@ const WhatsAppContact = require('../models/WhatsAppContact');
 const WhatsAppTemplate = require('../models/WhatsAppTemplate');
 const WhatsAppLog = require('../models/WhatsAppLog');
 const { sendWhatsAppMessage, validatePhoneNumber, formatPhoneNumber, senderNumber } = require('../config/whatsapp');
+const { replacePlaceholders } = require('../utils/templateEngine');
 const fs = require('fs');
 const csv = require('csv-parser');
 const XLSX = require('xlsx');
@@ -33,10 +34,7 @@ const processImmediateMessages = async (contact) => {
             sentAt: new Date()
         });
 
-        let content = template.content
-            .replace(/{name}/g, contact.name)
-            .replace(/{businessName}/g, contact.businessName || 'your company')
-            .replace(/{service}/g, contact.category?.replace(/_/g, ' ') || 'our services');
+        let content = replacePlaceholders(template.content, contact);
 
         try {
             const sent = await sendWhatsAppMessage(contact.phoneNumber, content);
@@ -324,10 +322,7 @@ exports.resendMessage = async (req, res) => {
             sentAt: new Date()
         });
 
-        let content = template.content
-            .replace(/{name}/g, contact.name)
-            .replace(/{businessName}/g, contact.businessName || 'your company')
-            .replace(/{service}/g, category.replace(/_/g, ' '));
+        let content = replacePlaceholders(template.content, contact);
 
         try {
             const sent = await sendWhatsAppMessage(contact.phoneNumber, content);

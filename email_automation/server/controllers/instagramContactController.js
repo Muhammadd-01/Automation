@@ -2,6 +2,7 @@ const InstagramContact = require('../models/InstagramContact');
 const InstagramTemplate = require('../models/InstagramTemplate');
 const InstagramLog = require('../models/InstagramLog');
 const { sendInstagramDM, validateUsername } = require('../config/instagram');
+const { replacePlaceholders } = require('../utils/templateEngine');
 const fs = require('fs');
 const csv = require('csv-parser');
 const XLSX = require('xlsx');
@@ -33,11 +34,7 @@ const processImmediateDMs = async (contact) => {
             sentAt: new Date()
         });
 
-        let content = template.content
-            .replace(/{name}/g, contact.name)
-            .replace(/{username}/g, contact.username)
-            .replace(/{businessName}/g, contact.businessName || 'your company')
-            .replace(/{service}/g, contact.category?.replace(/_/g, ' ') || 'our services');
+        let content = replacePlaceholders(template.content, contact);
 
         try {
             const sent = await sendInstagramDM(contact.username, content);
@@ -312,10 +309,7 @@ exports.resendDM = async (req, res) => {
             sentAt: new Date()
         });
 
-        let content = template.content
-            .replace(/{name}/g, contact.name)
-            .replace(/{businessName}/g, contact.businessName || 'your company')
-            .replace(/{service}/g, category.replace(/_/g, ' '));
+        let content = replacePlaceholders(template.content, contact);
 
         try {
             const sent = await sendInstagramDM(contact.username, content);

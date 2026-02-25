@@ -4,6 +4,7 @@ const InstagramTemplate = require('../models/InstagramTemplate');
 const InstagramLog = require('../models/InstagramLog');
 const { sendInstagramDM } = require('../config/instagram');
 const QueueEngine = require('../services/QueueEngine');
+const { replacePlaceholders } = require('../utils/templateEngine');
 
 /**
  * ⚠️ SAFE SCHEDULER: 'The Human Engine'
@@ -28,10 +29,7 @@ const processInstagramQueue = async () => {
             const template = await InstagramTemplate.findById(resumedLog.templateId);
 
             if (contact && template) {
-                let content = template.content
-                    .replace(/{name}/g, contact.name)
-                    .replace(/{businessName}/g, contact.businessName || 'your company')
-                    .replace(/{service}/g, contact.category.replace(/_/g, ' '));
+                let content = replacePlaceholders(template.content, contact);
 
                 const sent = await sendInstagramDM(contact.username, content);
                 if (sent) {
@@ -138,10 +136,7 @@ const processInstagramQueue = async () => {
                             sentAt: new Date()
                         });
 
-                        let content = template.content
-                            .replace(/{name}/g, contact.name)
-                            .replace(/{businessName}/g, contact.businessName || 'your company')
-                            .replace(/{service}/g, contact.category.replace(/_/g, ' '));
+                        let content = replacePlaceholders(template.content, contact);
 
                         console.log(`[SafeQueue/IG] Sending Template "${template.title}" (Attempt ${contact.followUpCount}) to @${contact.username}...`);
 

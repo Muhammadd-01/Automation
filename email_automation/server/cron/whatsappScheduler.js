@@ -4,6 +4,7 @@ const WhatsAppTemplate = require('../models/WhatsAppTemplate');
 const WhatsAppLog = require('../models/WhatsAppLog');
 const { sendWhatsAppMessage } = require('../config/whatsapp');
 const QueueEngine = require('../services/QueueEngine');
+const { replacePlaceholders } = require('../utils/templateEngine');
 
 /**
  * ⚠️ SAFE SCHEDULER: 'The Human Engine'
@@ -28,12 +29,7 @@ const processWhatsAppQueue = async () => {
             const template = await WhatsAppTemplate.findById(resumedLog.templateId);
 
             if (contact && template) {
-                let content = template.content
-                    .replace(/{{name}}/g, contact.name)
-                    .replace(/{{businessName}}/g, contact.businessName || 'your business')
-                    .replace(/{name}/g, contact.name)
-                    .replace(/{businessName}/g, contact.businessName || 'your business')
-                    .replace(/{service}/g, contact.category.replace(/_/g, ' '));
+                let content = replacePlaceholders(template.content, contact);
 
                 const sent = await sendWhatsAppMessage(contact.phoneNumber, content);
                 if (sent) {
@@ -140,12 +136,7 @@ const processWhatsAppQueue = async () => {
                             sentAt: new Date()
                         });
 
-                        let content = template.content
-                            .replace(/{{name}}/g, contact.name)
-                            .replace(/{{businessName}}/g, contact.businessName || 'your business')
-                            .replace(/{name}/g, contact.name)
-                            .replace(/{businessName}/g, contact.businessName || 'your business')
-                            .replace(/{service}/g, contact.category.replace(/_/g, ' '));
+                        let content = replacePlaceholders(template.content, contact);
 
                         console.log(`[SafeQueue/WA] Sending Template "${template.title}" (Attempt ${contact.followUpCount}) to ${contact.name}...`);
 

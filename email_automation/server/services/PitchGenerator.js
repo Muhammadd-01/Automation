@@ -1,6 +1,7 @@
 const { spawn } = require("child_process");
 const path = require("path");
 const dotenv = require("dotenv");
+const { replacePlaceholders } = require("../utils/templateEngine");
 dotenv.config();
 
 /**
@@ -151,11 +152,13 @@ class PitchGenerator {
         const { businessName = 'your business', name = '' } = data;
         const greeting = name ? `Hi ${name}` : 'Hello';
 
-        const pitch = `${greeting},\n\nI noticed ${businessName} and thought you might benefit from professional ${service.name.toLowerCase()}.\n\n**What we offer:**\n${service.values.map(v => `• ${v}`).join('\n')}\n\nMany businesses face challenges like ${service.pain_points.slice(0, 2).join(' and ')}. We've helped similar companies overcome these and achieve real results.\n\nWould you be open to a quick 15-minute call this week to discuss?\n\nBest regards,\nNexoVate Digital\nnexovatedigital.co@gmail.com`;
+        const pitchTemplate = `${greeting},\n\nI noticed {businessName} and thought you might benefit from professional {service}.\n\n**What we offer:**\n${service.values.map(v => `• ${v}`).join('\n')}\n\nMany businesses face challenges like ${service.pain_points.slice(0, 2).join(' and ')}. We've helped similar companies overcome these and achieve real results.\n\nWould you be open to a quick 15-minute call this week to discuss?\n\nBest regards,\nNexoVate Digital\nnexovatedigital.co@gmail.com`;
+
+        const subjectTemplate = `{service} for {businessName}`;
 
         return {
-            subject: `${service.name} for ${businessName}`,
-            body: pitch
+            subject: replacePlaceholders(subjectTemplate, { ...data, category: service.name }),
+            body: replacePlaceholders(pitchTemplate, { ...data, category: service.name })
         };
     }
 
@@ -163,20 +166,21 @@ class PitchGenerator {
      * Fallback: Generate WhatsApp pitch
      */
     static generateWhatsAppPitch(service, lead, data) {
-        const { businessName = 'your business', name = '' } = data;
+        const { name = '' } = data;
         const greeting = name ? `Hi ${name}!` : 'Hi there!';
 
-        return `${greeting} 👋\n\nI'm reaching out from NexoVate Digital. We specialize in *${service.name}* and help businesses like ${businessName} with:\n${service.values.slice(0, 2).map(v => `✅ ${v}`).join('\n')}\n\nOpen to a quick chat?\n\nBest, NexoVate Digital`;
+        const template = `${greeting} 👋\n\nI'm reaching out from NexoVate Digital. We specialize in *{service}* and help businesses like {businessName} with:\n${service.values.slice(0, 2).map(v => `✅ ${v}`).join('\n')}\n\nOpen to a quick chat?\n\nBest, NexoVate Digital`;
+
+        return replacePlaceholders(template, { ...data, category: service.name });
     }
 
     /**
      * Fallback: Generate Instagram pitch
      */
     static generateInstagramPitch(service, lead, data) {
-        const { name = '' } = data;
-        const greeting = name ? `Hey ${name}!` : 'Hey!';
+        const template = `Hey {name}! 👋\n\nLove your page! We're a digital agency specializing in {service}.\n\nThought we might be able to help you with ${service.values[0].toLowerCase()}.\n\nOpen to connecting?\n\n- NexoVate Digital 🚀`;
 
-        return `${greeting} 👋\n\nLove your page! We're a digital agency specializing in ${service.name.toLowerCase()}.\n\nThought we might be able to help you with ${service.values[0].toLowerCase()}.\n\nOpen to connecting?\n\n- NexoVate Digital 🚀`;
+        return replacePlaceholders(template, { ...data, category: service.name });
     }
 
     /**
