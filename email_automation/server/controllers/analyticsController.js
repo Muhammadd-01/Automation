@@ -63,12 +63,26 @@ exports.getAnalytics = async (req, res) => {
         const emailLogs = await Log.find().populate('campaignId', 'title category').sort({ sentAt: -1 }).limit(5).lean();
         const waLogs = await WhatsAppLog.find().populate('templateId', 'title category').sort({ sentAt: -1 }).limit(5).lean();
         const igLogs = await InstagramLog.find().populate('templateId', 'title category').sort({ sentAt: -1 }).limit(5).lean();
+        const cvEmailLogs = await CvEmailLog.find().sort({ sentAt: -1 }).limit(5).lean();
+        const cvWaLogs = await CvWhatsAppLog.find().sort({ sentAt: -1 }).limit(5).lean();
 
         // Standardize logs for UI
         const combinedActivity = [
             ...emailLogs.map(l => ({ ...l, type: 'email', recipient: l.email })),
             ...waLogs.map(l => ({ ...l, type: 'whatsapp', recipient: l.phoneNumber })),
-            ...igLogs.map(l => ({ ...l, type: 'instagram', recipient: l.username }))
+            ...igLogs.map(l => ({ ...l, type: 'instagram', recipient: l.username })),
+            ...cvEmailLogs.map(l => ({
+                ...l,
+                type: 'email',
+                recipient: l.recipientEmail,
+                templateId: { title: 'Direct CV Blast', category: 'CV outreach' }
+            })),
+            ...cvWaLogs.map(l => ({
+                ...l,
+                type: 'whatsapp',
+                recipient: l.recipientPhone,
+                templateId: { title: 'CV WhatsApp Blast', category: 'CV outreach' }
+            }))
         ].sort((a, b) => new Date(b.sentAt) - new Date(a.sentAt)).slice(0, 10);
 
         // Sent today/week calculations (AGGREGATED ALL PLATFORMS)

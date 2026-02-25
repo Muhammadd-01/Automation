@@ -4,6 +4,7 @@ const Campaign = require('../models/Campaign');
 const Log = require('../models/Log');
 const sendEmail = require('../config/email');
 const { replacePlaceholders } = require('../utils/templateEngine');
+const TemplateRanker = require('../services/TemplateRanker');
 
 const checkAndSendEmails = async () => {
     console.log('Running scheduled email check...');
@@ -29,6 +30,9 @@ const checkAndSendEmails = async () => {
                         resumedLog.status = 'sent';
                         resumedLog.sentAt = new Date();
                         await resumedLog.save();
+
+                        // Record performance
+                        await TemplateRanker.recordSend(campaign._id, 'Campaign');
 
                         user.followUpCount += 1;
                         user.lastInteraction = new Date();
@@ -124,6 +128,9 @@ const checkAndSendEmails = async () => {
                                 log.status = 'sent';
                                 log.sentAt = new Date();
                                 await log.save();
+
+                                // Record performance
+                                await TemplateRanker.recordSend(campaign._id, 'Campaign');
 
                                 user.lastInteraction = new Date();
                                 user.followUpCount += 1;

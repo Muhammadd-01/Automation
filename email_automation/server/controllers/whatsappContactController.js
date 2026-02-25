@@ -6,6 +6,7 @@ const { replacePlaceholders } = require('../utils/templateEngine');
 const fs = require('fs');
 const csv = require('csv-parser');
 const XLSX = require('xlsx');
+const TemplateRanker = require('../services/TemplateRanker');
 
 // Helper to process immediate messages
 const processImmediateMessages = async (contact) => {
