@@ -448,7 +448,7 @@ const LeadDiscovery = () => {
                                                     <h4 className="text-sm font-bold text-red-700 uppercase tracking-wider">Critical Mistakes Detected:</h4>
                                                 </div>
                                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-                                                    {lead.mistakesFound.slice(0, 4).map((m, i) => (
+                                                    {lead.mistakesFound?.slice(0, 4).map((m, i) => (
                                                         <div key={i} className="flex gap-2 text-xs text-red-600">
                                                             <div className="mt-1 w-1.5 h-1.5 bg-red-400 rounded-full flex-shrink-0" />
                                                             <span><strong>[{m.area}]</strong> {m.mistake}</span>

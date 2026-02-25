@@ -32,17 +32,14 @@ const AIControl = () => {
 
     const fetchData = async () => {
         try {
-            const token = localStorage.getItem('token');
-            const headers = { Authorization: `Bearer ${token}` };
-
             const [convRes, hotRes, statsRes] = await Promise.all([
-                axios.get(`${API_URL}/ai/conversations`, { headers }),
-                axios.get(`${API_URL}/ai/hot-leads`, { headers }),
-                axios.get(`${API_URL}/ai/stats`, { headers })
+                axios.get('/ai/conversations'),
+                axios.get('/ai/hot-leads'),
+                axios.get('/ai/stats')
             ]);
 
-            setConversations(convRes.data);
-            setHotLeads(hotRes.data);
+            setConversations(convRes.data || []);
+            setHotLeads(hotRes.data || []);
             setStats(statsRes.data);
         } catch (error) {
             console.error('Error fetching data:', error);
@@ -53,10 +50,7 @@ const AIControl = () => {
 
     const handlePause = async (id) => {
         try {
-            const token = localStorage.getItem('token');
-            await axios.put(`/ai/pause/${id}`, {}, {
-                headers: { Authorization: `Bearer ${token}` }
-            });
+            await axios.put(`/ai/pause/${id}`);
             toast.success('Conversation paused');
             fetchData();
         } catch (error) {
@@ -66,10 +60,7 @@ const AIControl = () => {
 
     const handleResume = async (id) => {
         try {
-            const token = localStorage.getItem('token');
-            await axios.put(`/ai/resume/${id}`, {}, {
-                headers: { Authorization: `Bearer ${token}` }
-            });
+            await axios.put(`/ai/resume/${id}`);
             toast.success('Conversation resumed');
             fetchData();
         } catch (error) {
@@ -79,10 +70,7 @@ const AIControl = () => {
 
     const handleSwitchToManual = async (id) => {
         try {
-            const token = localStorage.getItem('token');
-            await axios.put(`/ai/manual/${id}`, {}, {
-                headers: { Authorization: `Bearer ${token}` }
-            });
+            await axios.put(`/ai/manual/${id}`);
             toast.success('Switched to manual mode');
             fetchData();
         } catch (error) {
@@ -92,10 +80,7 @@ const AIControl = () => {
 
     const viewConversation = async (id) => {
         try {
-            const token = localStorage.getItem('token');
-            const { data } = await axios.get(`/ai/conversation/${id}`, {
-                headers: { Authorization: `Bearer ${token}` }
-            });
+            const { data } = await axios.get(`/ai/conversation/${id}`);
             setSelectedConversation(data);
         } catch (error) {
             toast.error('Failed to load conversation');
@@ -184,7 +169,7 @@ const AIControl = () => {
                             <span className="px-2 py-1 bg-red-500 rounded text-xs">{hotLeads.length}</span>
                         </div>
                         <div className="grid gap-3">
-                            {hotLeads.slice(0, 5).map(lead => (
+                            {hotLeads?.slice(0, 5).map(lead => (
                                 <div key={lead._id} className="flex justify-between items-center bg-white/5 rounded-lg p-3">
                                     <div className="flex items-center gap-3">
                                         <span className="text-xl">{getPlatformIcon(lead.contactType)}</span>

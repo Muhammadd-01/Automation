@@ -223,7 +223,7 @@ const ABTesting = () => {
                                                         <span className="mx-2">|</span>
                                                         <span>Replies: {test.metricsA.replyCount}</span>
                                                         <span className="mx-2">|</span>
-                                                        <span className="text-green-400">{test.metricsA.replyRate.toFixed(1)}%</span>
+                                                        <span className="text-green-400">{test.metricsA?.replyRate?.toFixed(1) || 0}%</span>
                                                     </div>
                                                 </div>
                                                 <div className={`p-4 rounded-lg border ${test.winnerVariant === 'B' ? 'border-green-500 bg-green-500/10' : 'border-white/20 bg-white/5'}`}>
@@ -237,7 +237,7 @@ const ABTesting = () => {
                                                         <span className="mx-2">|</span>
                                                         <span>Replies: {test.metricsB.replyCount}</span>
                                                         <span className="mx-2">|</span>
-                                                        <span className="text-green-400">{test.metricsB.replyRate.toFixed(1)}%</span>
+                                                        <span className="text-green-400">{test.metricsB?.replyRate?.toFixed(1) || 0}%</span>
                                                     </div>
                                                 </div>
                                             </div>
@@ -313,7 +313,7 @@ const ABTesting = () => {
                                 className="w-full p-3 bg-gray-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                             >
                                 <option value="">Select Template A</option>
-                                {templates.map(t => (
+                                {templates?.map(t => (
                                     <option key={t._id} value={t._id}>{t.title}</option>
                                 ))}
                             </select>
@@ -323,7 +323,7 @@ const ABTesting = () => {
                                 className="w-full p-3 bg-gray-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                             >
                                 <option value="">Select Template B</option>
-                                {templates.filter(t => t._id !== formData.templateAId).map(t => (
+                                {templates?.filter(t => t._id !== formData.templateAId).map(t => (
                                     <option key={t._id} value={t._id}>{t.title}</option>
                                 ))}
                             </select>

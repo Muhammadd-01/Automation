@@ -73,13 +73,10 @@ const PitchGenerator = () => {
 
         try {
             setLoading(true);
-            const token = localStorage.getItem('token');
-            const { data } = await axios.post(`${API_URL}/pitch/generate`, {
+            const { data } = await axios.post('/pitch/generate', {
                 serviceType: selectedService,
                 leadType,
                 ...customData
-            }, {
-                headers: { Authorization: `Bearer ${token}` }
             });
             setGeneratedPitches(data);
             toast.success('Pitches generated!');

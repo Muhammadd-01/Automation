@@ -15,6 +15,12 @@ exports.triggerDiscovery = async (req, res) => {
     }
 
     const sessionId = `sess_${Date.now()}`;
+    const dataDir = path.join(__dirname, '../discovery/data');
+
+    // Ensure data directory exists
+    if (!fs.existsSync(dataDir)) {
+        fs.mkdirSync(dataDir, { recursive: true });
+    }
 
     try {
         console.log(`🚀 [Discovery] Starting SESSION ${sessionId}: "${niche}" in "${location}"...`);
@@ -32,14 +38,26 @@ exports.triggerDiscovery = async (req, res) => {
 
         let history = [];
         if (fs.existsSync(historyPath)) {
-            history = JSON.parse(fs.readFileSync(historyPath, 'utf8'));
+            try {
+                const data = fs.readFileSync(historyPath, 'utf8');
+                history = data.trim() ? JSON.parse(data) : [];
+            } catch (e) {
+                console.warn('[Discovery] Failed to parse history file, starting fresh');
+                history = [];
+            }
         }
         history.unshift(historyEntry);
-        fs.writeFileSync(historyPath, JSON.stringify(history.slice(0, 50), null, 2)); // Keep last 50
+        fs.writeFileSync(historyPath, JSON.stringify(history.slice(0, 50), null, 2));
 
         // Path to Python manager script
         const pythonScript = path.join(__dirname, '../discovery/manager.py');
-        const pythonExecutable = 'python'; // or 'python3' depending on environment
+
+        if (!fs.existsSync(pythonScript)) {
+            return res.status(500).json({ message: 'Discovery engine manager.py not found on server' });
+        }
+
+        // Try 'python3' first on Linux (HF), fallback to 'python'
+        const pythonExecutable = process.platform === 'win32' ? 'python' : 'python3';
 
         // Spawn process
         console.log(`[Discovery] Spawning: ${pythonExecutable} ${pythonScript}`);
@@ -152,7 +170,11 @@ exports.triggerDiscovery = async (req, res) => {
         });
 
     } catch (error) {
-        res.status(500).json({ message: error.message });
+        console.error('❌ [Discovery Search Error]:', error);
+        res.status(500).json({
+            message: 'Internal Server Error during search initiation',
+            error: error.message
+        });
     }
 };
 
