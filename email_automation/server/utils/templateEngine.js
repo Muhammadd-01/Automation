@@ -24,26 +24,28 @@ const replacePlaceholders = (text, data = {}) => {
     let processedText = text;
 
     // 1. Handle conditional {businessName} prefix removal
-    // Matches " for {businessName}", " at {businessName}", " with {businessName}"
+    // Supports various formats with optional spaces: {businessName}, {{businessName}}, { business name }
     if (!businessName) {
-        processedText = processedText.replace(/\s+(for|at|with|near)\s+({businessName}|{{businessName}}|{bussiness name}|{business name})/gi, '');
+        // We use a flexible regex to match common prefixes and any variation of the business name placeholder
+        // \s+ matches one or more whitespace characters
+        // \{+ matches one or more opening curly braces
+        // \s* matches optional inner spaces
+        // \}* matches one or more closing curly braces
+        const prefixRegex = /\s+(for|at|with|near|regarding|about)\s+\{+[\s\w]*business[\s\w]*\}+/gi;
+        processedText = processedText.replace(prefixRegex, '');
     }
 
-    // 2. Standard replacements (handles multiple formats and global flag)
-    const replacements = {
-        '{name}': name,
-        '{{name}}': name,
-        '{businessName}': businessName,
-        '{{businessName}}': businessName,
-        '{business name}': businessName,
-        '{bussiness name}': businessName,
-        '{category}': category,
-        '{service}': service
-    };
+    // 2. Standard replacements with flexible Regex
+    // This handles {name}, {{name}}, { business_name }, { bussiness name }, etc.
+    const placeholderMap = [
+        { regex: /\{+[\s\w]*name[\s\w]*\}+/gi, value: name },
+        { regex: /\{+[\s\w]*bus[iness\s\w]*\}+/gi, value: businessName },
+        { regex: /\{+[\s\w]*category[\s\w]*\}+/gi, value: category },
+        { regex: /\{+[\s\w]*service[\s\w]*\}+/gi, value: service }
+    ];
 
-    Object.keys(replacements).forEach(key => {
-        const regex = new RegExp(key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi');
-        processedText = processedText.replace(regex, replacements[key]);
+    placeholderMap.forEach(item => {
+        processedText = processedText.replace(item.regex, item.value);
     });
 
     return processedText;
