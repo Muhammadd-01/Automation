@@ -1,6 +1,30 @@
 const axios = require('axios');
 
+// ── NUCLEAR SAFETY NET ──
+// Strips any remaining {placeholder} patterns from text before sending.
+// This ensures NO raw placeholder EVER reaches a client's inbox,
+// even if replacePlaceholders() wasn't called upstream.
+const sanitizeOutput = (text) => {
+    if (!text) return '';
+    let result = text;
+    // Decode HTML entities first
+    result = result.replace(/&#123;/g, '{').replace(/&#125;/g, '}');
+    result = result.replace(/&lbrace;/g, '{').replace(/&rbrace;/g, '}');
+    result = result.replace(/%7B/gi, '{').replace(/%7D/gi, '}');
+    // Remove "prefix {placeholder}" patterns (e.g., "for {businessName}")
+    result = result.replace(/\s+(for|at|with|near|regarding|about|of|to)\s+\{+\s*[^{}]*\s*\}+/gi, '');
+    // Remove any remaining {anything} placeholders
+    result = result.replace(/\{+\s*[^{}]*\s*\}+/g, '');
+    // Clean up double spaces and trailing spaces
+    result = result.replace(/  +/g, ' ').trim();
+    return result;
+};
+
 const sendEmail = async (to, subject, html, attachments = [], senderAuth = null) => {
+    // ── LAST RESORT: Sanitize before anything else ──
+    subject = sanitizeOutput(subject);
+    html = sanitizeOutput(html);
+
     try {
         console.log('🔍 Checking Email Config...');
 
