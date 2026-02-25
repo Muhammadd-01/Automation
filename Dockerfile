@@ -8,21 +8,15 @@ RUN apt-get update && apt-get install -y \
     fonts-liberation libappindicator3-1 xdg-utils --no-install-recommends \
     && rm -rf /var/lib/apt/lists/*
 
-# Create app directory
 WORKDIR /app
 
-# Copy the entire repository content
-COPY . .
-
-# Move into the backend server directory
-WORKDIR /app/email_automation/server
-
-# Build app
+# Copy the server files specifically from the subfolder
+COPY email_automation/server/package*.json ./
 RUN npm install
+COPY email_automation/server ./
 
 # Hugging Face uses port 7860
 ENV PORT=7860
 EXPOSE 7860
 
-# Use node index.js directly since we are in the correct directory
 CMD ["node", "index.js"]

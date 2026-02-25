@@ -68,11 +68,8 @@ const initializeApp = async () => {
 
     } catch (error) {
         console.error('❌ Initialization Error:', error);
-        process.exit(1);
     }
 };
-
-initializeApp();
 
 const app = express();
 
