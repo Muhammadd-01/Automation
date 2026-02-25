@@ -42,7 +42,8 @@ const Users = () => {
             setUsers(Array.isArray(usersRes.data) ? usersRes.data : []);
 
             // Extract unique categories from campaigns
-            const uniqueCats = [...new Set((campaignsRes.data || []).map(c => c.category))];
+            const campaigns = Array.isArray(campaignsRes.data) ? campaignsRes.data : [];
+            const uniqueCats = [...new Set(campaigns.map(c => c.category))];
             const formattedCats = uniqueCats.map(cat => ({
                 id: cat,
                 label: cat.split('_').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ')

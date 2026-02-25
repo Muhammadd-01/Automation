@@ -17,7 +17,7 @@ const StoredData = () => {
     const fetchUsers = async () => {
         try {
             const { data } = await axios.get('/users');
-            setUsers(data);
+            setUsers(Array.isArray(data) ? data : []);
             setLoading(false);
         } catch (error) {
             console.error('Error fetching users:', error);
@@ -27,7 +27,8 @@ const StoredData = () => {
     };
 
     const handleExport = () => {
-        const exportData = (users || []).map(user => ({
+        const data = Array.isArray(users) ? users : [];
+        const exportData = data.map(user => ({
             'Full Name': user.name,
             'Email Address': user.email,
             'Business Name': user.businessName || 'N/A',

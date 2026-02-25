@@ -43,7 +43,8 @@ const InstagramContacts = () => {
 
             setContacts(Array.isArray(contactsRes.data) ? contactsRes.data : []);
 
-            const uniqueCats = [...new Set((templatesRes.data || []).map(c => c.category))];
+            const templates = Array.isArray(templatesRes.data) ? templatesRes.data : [];
+            const uniqueCats = [...new Set(templates.map(c => c.category))];
             const formattedCats = uniqueCats.map(cat => ({
                 id: cat,
                 label: cat.split('_').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ')

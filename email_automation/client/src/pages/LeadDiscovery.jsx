@@ -573,7 +573,7 @@ const LeadDiscovery = () => {
                                             <Filter size={18} /> Found Mistakes
                                         </h4>
                                         <div className="space-y-4">
-                                            {selectedLead.mistakesFound?.map((m, i) => (
+                                            {(Array.isArray(selectedLead.mistakesFound) ? selectedLead.mistakesFound : []).map((m, i) => (
                                                 <div key={i} className="pb-3 border-b last:border-0 border-gray-50">
                                                     <div className="flex justify-between items-center mb-1">
                                                         <span className="text-[10px] font-bold text-gray-400 uppercase tracking-tighter">{m.area}</span>
@@ -591,7 +591,7 @@ const LeadDiscovery = () => {
                                             <Globe size={18} /> Expert Solutions
                                         </h4>
                                         <div className="space-y-4">
-                                            {selectedLead.expertSolutions?.map((s, i) => (
+                                            {(Array.isArray(selectedLead.expertSolutions) ? selectedLead.expertSolutions : []).map((s, i) => (
                                                 <div key={i} className="pb-3 border-b last:border-0 border-gray-50">
                                                     <div className="text-xs font-bold text-gray-700 mb-1">{s.problem}</div>
                                                     <div className="text-sm text-green-700 flex gap-2">

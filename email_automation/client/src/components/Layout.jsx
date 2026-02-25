@@ -6,17 +6,21 @@ import { useMemo, useState, useEffect } from 'react';
 const Layout = ({ children }) => {
     const { user, logout } = useAuth();
     const location = useLocation();
-    const [sidebarOpen, setSidebarOpen] = useState(false);
+    const [sidebarOpen, setSidebarOpen] = useState(window.innerWidth >= 1024);
 
-    // Close sidebar on route change (mobile)
+    // Close sidebar on route change (mobile only)
     useEffect(() => {
-        setSidebarOpen(false);
+        if (window.innerWidth < 1024) {
+            setSidebarOpen(false);
+        }
     }, [location.pathname]);
 
-    // Close sidebar on desktop resize
+    // Update sidebar state on resize
     useEffect(() => {
         const handleResize = () => {
             if (window.innerWidth >= 1024) {
+                setSidebarOpen(true);
+            } else {
                 setSidebarOpen(false);
             }
         };
@@ -158,16 +162,19 @@ const Layout = ({ children }) => {
                 />
             )}
 
-            {/* ── SIDEBAR: Desktop (always visible), Mobile (drawer) ── */}
+            {/* ── SIDEBAR ── */}
             <aside
                 className={`
-                    fixed inset-y-0 left-0 z-40 w-64 bg-slate-900 text-white flex flex-col shadow-2xl relative overflow-hidden
-                    transform transition-transform duration-300 ease-in-out
+                    fixed inset-y-0 left-0 z-40 w-64 bg-slate-900 text-white flex flex-col shadow-2xl overflow-hidden
+                    transform transition-all duration-300 ease-in-out
                     ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'}
-                    lg:translate-x-0 lg:static lg:flex lg:w-64 lg:flex-shrink-0
+                    lg:static lg:flex-shrink-0
                 `}
+                style={{ width: sidebarOpen ? '16rem' : '0' }}
             >
-                <SidebarContent />
+                <div className="min-w-[16rem] h-full flex flex-col">
+                    <SidebarContent />
+                </div>
             </aside>
 
             {/* ── MAIN CONTENT ── */}
@@ -178,9 +185,9 @@ const Layout = ({ children }) => {
                     <div className="flex items-center gap-3 min-w-0">
                         {/* Hamburger — mobile/tablet only */}
                         <button
-                            onClick={() => setSidebarOpen(true)}
-                            className="lg:hidden p-2 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition-colors flex-shrink-0"
-                            aria-label="Open sidebar"
+                            onClick={() => setSidebarOpen(!sidebarOpen)}
+                            className="p-2 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition-colors flex-shrink-0"
+                            aria-label="Toggle sidebar"
                         >
                             <Menu size={22} />
                         </button>
